@@ -559,7 +559,6 @@ export async function acceptRecommendation(id: string): Promise<void> {
   // Atomically update submetric target and mark recommendation as accepted
   const { error } = await supabase.rpc('accept_recommendation', {
     p_recommendation_id: id,
-    p_user_id: user.id,
   });
 
   if (error) throw new Error(`Failed to accept recommendation: ${error.message}`);

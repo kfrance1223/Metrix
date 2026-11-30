@@ -293,7 +293,7 @@ export type Database = {
     }
     Functions: {
       accept_recommendation: {
-        Args: { p_recommendation_id: string; p_user_id: string }
+        Args: { p_recommendation_id: string }
         Returns: undefined
       }
     }

@@ -39,5 +39,3 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 - No tests yet
 - Dashboard "Latest Reflection" is a placeholder — AI-generated daily summary planned post-V1
 - Dashboard "Filters" control is visual only
-- No generated Supabase types (`supabase gen types` not wired up — using manual types)
-- Submetric RLS policy only has USING (no WITH CHECK for insert/update/delete)
