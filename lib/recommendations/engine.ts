@@ -2,6 +2,7 @@
 
 import type { UserProfile, ComputedRecommendation, Metric, Submetric } from '@/types';
 import type { FormulaResult } from './types';
+import { convertUnit } from '@/lib/units';
 import { generateFitnessRecommendations } from './fitness';
 import { generateFinanceRecommendations } from './finance';
 import {
@@ -47,6 +48,13 @@ function matchScore(submetricName: string, keywords: string[]): number {
   return bestScore;
 }
 
+/** Whether a formula's target makes sense for this kind of item, e.g. not a % for an amount of money. */
+function isCompatible(formula: FormulaResult, submetric: Submetric): boolean {
+  if (submetric.unit_type === 'boolean') return false;
+  if (formula.unit_label === '%') return submetric.unit_type !== 'currency';
+  return submetric.unit_type !== 'percentage' && submetric.unit_label !== '%';
+}
+
 /**
  * Match formula results to existing submetrics within relevant metrics.
  * Returns best-matched submetric for each formula, or null if no match.
@@ -64,6 +72,7 @@ function matchFormulasToSubmetrics(
 
     for (const sub of submetrics) {
       if (usedSubmetricIds.has(sub.id)) continue; // skip duplicates
+      if (!isCompatible(formula, sub)) continue;
 
       const score = matchScore(sub.name, formula.match_keywords);
       if (score > bestScore) {
@@ -79,7 +88,7 @@ function matchFormulasToSubmetrics(
         submetric_name: bestMatch.name,
         metric_name: bestMatch.metric_name,
         metric_color: bestMatch.metric_color,
-        recommended_target: formula.target_value,
+        recommended_target: convertUnit(formula.target_value, formula.unit_label, bestMatch.unit_label),
         current_target: bestMatch.target_value,
         reasoning: formula.reasoning,
         formula_id: formula.formula_id,

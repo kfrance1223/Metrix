@@ -168,4 +168,4 @@ Primitives in `components/ui/` (Button, Input, Select, and HeroUI-based Modal, C
 
 ## Placeholders / Incomplete
 
-- Tests (`bun test`) cover only period, streak, history and scoring logic in `lib/`
+- Tests (`bun test`) cover only period, streak, history, scoring, recommendation and unit logic in `lib/`
