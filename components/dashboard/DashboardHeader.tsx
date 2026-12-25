@@ -55,7 +55,7 @@ export default function DashboardHeader({ name, timeZone }: DashboardHeaderProps
         New metric
       </Button>
 
-      <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)}>
+      <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} title="New metric">
         <MetricForm
           onClose={() => setIsFormOpen(false)}
           onSubmit={() => {

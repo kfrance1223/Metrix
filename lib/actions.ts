@@ -226,6 +226,7 @@ export async function createSubmetricEntry(data: {
     throw new Error(`Failed to create entry: ${error.message}`);
 
   revalidatePath('/');
+  revalidatePath('/metrics');
   if (submetric?.metric_id) {
     revalidatePath(`/metrics/${submetric.metric_id}`);
   }

@@ -20,7 +20,11 @@ export default async function MetricsPage() {
 
   if (metricsError || !metrics) {
     console.error("Failed to fetch metrics:", metricsError);
-    return <div>Error loading metrics</div>;
+    return (
+      <p role="alert" className="rounded-2xl border border-card-border bg-card p-8 text-center text-foreground">
+        Your metrics couldn&apos;t be loaded. Refresh the page to try again.
+      </p>
+    );
   }
 
   const timeZone = await getTimeZone();

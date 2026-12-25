@@ -1,156 +1,86 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { updateMetric, deleteMetric } from "@/lib/actions";
-import SubmetricRow from "./SubmetricRow";
+import Link from "next/link";
+import { Button } from "@heroui/react";
+import { ChevronDown, Plus } from "lucide-react";
+import { deleteMetric } from "@/lib/actions";
+import ActionsMenu from "@/components/ui/ActionsMenu";
+import ConfirmDeleteDialog from "@/components/ui/ConfirmDeleteDialog";
+import Modal from "@/components/ui/Modal";
+import MetricForm from "./MetricForm";
 import SubmetricForm from "./SubmetricForm";
+import SubmetricRow from "./SubmetricRow";
 import type { MetricWithScore } from "@/types";
 
 interface MetricAccordionProps {
   metric: MetricWithScore;
-  isExpanded: boolean;
-  onToggle: () => void;
-  onSelect: () => void;
 }
 
-const COLOR_OPTIONS = [
-  "#f59e0b", "#d97706", "#92400e", "#ef4444", "#3b82f6", "#10b981", "#8b5cf6",
-];
-
-export default function MetricAccordion({
-  metric,
-  isExpanded,
-  onToggle,
-  onSelect,
-}: MetricAccordionProps) {
-  const router = useRouter();
-  const [editing, setEditing] = useState(false);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  const [name, setName] = useState(metric.name);
-  const [color, setColor] = useState(metric.color);
-  const [weight, setWeight] = useState(String(metric.weight));
-
-  const inputClasses =
-    "bg-input border border-input-border rounded-lg px-2 py-1.5 text-sm text-foreground focus:outline-none focus:border-accent/50 transition-all duration-200";
-
-  const scorePercentage = Math.round(metric.score * 100);
-
-  const handleSave = async () => {
-    setLoading(true);
-    try {
-      await updateMetric(metric.id, { name, color, weight: parseInt(weight, 10) });
-      setEditing(false);
-      router.refresh();
-    } catch { /* keep editing */ } finally { setLoading(false); }
-  };
-
-  const handleDelete = async () => {
-    if (!confirm(`Delete "${metric.name}" and all its tracked items?`)) return;
-    setDeleting(true);
-    try {
-      await deleteMetric(metric.id);
-      router.refresh();
-    } catch { setDeleting(false); }
-  };
-
-  const handleMutate = () => router.refresh();
+export default function MetricAccordion({ metric }: MetricAccordionProps) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [dialog, setDialog] = useState<"add" | "edit" | "delete" | null>(null);
+  const closeDialog = () => setDialog(null);
+  const { submetrics } = metric;
+  const contentId = `metric-${metric.id}`;
 
   return (
-    <div className="card-gradient rounded-2xl overflow-hidden">
-      <button
-        type="button"
-        onClick={() => { onToggle(); onSelect(); }}
-        className="w-full flex items-center justify-between p-5 cursor-pointer text-left transition-colors hover:bg-foreground/[0.02]"
-      >
-        <div className="flex items-center gap-3">
-          <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: metric.color }} />
-          <h3 className="text-base font-bold text-foreground uppercase tracking-wide">{metric.name}</h3>
-          <span className="text-xs text-muted-foreground">
-            {metric.submetrics.length} item{metric.submetrics.length !== 1 ? "s" : ""}
-          </span>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="text-lg font-bold" style={{ color: metric.color }}>{scorePercentage}%</span>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
-            className={`text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}>
-            <path d="M3 5l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </button>
+    <section className="rounded-2xl border border-card-border bg-card">
+      <div className="flex items-center gap-2 py-3 pr-3 pl-5">
+        <h2 className="min-w-0 flex-1">
+          <button type="button" onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded} aria-controls={contentId}
+            className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-left">
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: metric.color }} />
+            <span className="truncate text-base font-semibold text-foreground">{metric.name}</span>
+            <ChevronDown size={16} aria-hidden
+              className={`shrink-0 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+            <span className="ml-auto text-xl font-semibold tabular-nums text-foreground">
+              {Math.round(metric.score * 100)}%
+            </span>
+          </button>
+        </h2>
+        <ActionsMenu label={`Actions for ${metric.name}`}
+          onEdit={() => setDialog("edit")} onDelete={() => setDialog("delete")} />
+      </div>
 
-      {isExpanded && (
-        <div className="px-5 pb-5 border-t border-card-border/30">
-          <div className="flex items-center justify-between py-3">
-            <span className="text-xs text-muted-foreground">Weight: {metric.weight}</span>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setEditing(!editing)}
-                className="text-xs text-muted-foreground hover:text-accent cursor-pointer transition-colors">
-                {editing ? "Cancel" : "Edit"}
-              </button>
-              <button onClick={handleDelete} disabled={deleting}
-                className="text-xs text-muted-foreground hover:text-red-400 cursor-pointer transition-colors disabled:opacity-50">
-                {deleting ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-
-          {editing && (
-            <div className="bg-background rounded-xl p-3 mb-3 border border-card-border/50 flex flex-col gap-3">
-              <div className="flex gap-2">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Metric name"
-                  className={`${inputClasses} flex-1`} />
-                <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)}
-                  min="0" max="100" className={`${inputClasses} w-20`} placeholder="Weight" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">Color:</span>
-                {COLOR_OPTIONS.map((c) => (
-                  <button key={c} type="button" onClick={() => setColor(c)}
-                    className={`w-5 h-5 rounded-full border-2 cursor-pointer transition-all duration-200 ${
-                      color === c ? "border-white scale-110" : "border-transparent hover:border-white/30"
-                    }`} style={{ backgroundColor: c }} />
-                ))}
-              </div>
-              <div className="flex justify-end">
-                <button onClick={handleSave} disabled={loading}
-                  className="text-xs bg-accent hover:bg-accent-light text-black px-3 py-1 rounded-lg cursor-pointer transition-colors disabled:opacity-50">
-                  {loading ? "Saving..." : "Save"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {metric.submetrics.length > 0 ? (
-            <div className="flex flex-col gap-1 mb-3">
-              {metric.submetrics.map((sub) => (
-                <SubmetricRow key={sub.id} submetric={sub} onMutate={handleMutate} />
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground/60 mb-3">No tracked items yet.</p>
-          )}
-
-          {showAddForm ? (
-            <div className="bg-background rounded-xl p-3 border border-card-border/50">
-              <SubmetricForm metricId={metric.id}
-                onClose={() => setShowAddForm(false)}
-                onSubmit={() => { setShowAddForm(false); handleMutate(); }} />
-            </div>
-          ) : (
-            <button onClick={() => setShowAddForm(true)}
-              className="flex items-center gap-1.5 text-xs text-accent/70 hover:text-accent cursor-pointer transition-colors">
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                <path d="M5 2v6M2 5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              Add tracked item
-            </button>
+      <div id={contentId} hidden={!isExpanded} className="border-t border-card-border pt-2 pr-3 pb-4 pl-5">
+        {submetrics.length > 0 ? (
+          <ul className="divide-y divide-card-border">
+            {submetrics.map((submetric) => (
+              <SubmetricRow key={submetric.id} submetric={submetric} siblings={submetrics} />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-3 text-sm text-muted-foreground">
+            No items yet. Add one to start scoring this metric.
+          </p>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <Button size="sm" variant="ghost" onPress={() => setDialog("add")} className="-ml-3">
+            <Plus size={16} aria-hidden />
+            Add item
+          </Button>
+          {submetrics.length > 0 && (
+            <Link href={`/metrics/${metric.id}`}
+              className="px-2 py-1 text-sm font-medium text-foreground hover:underline">
+              View charts
+            </Link>
           )}
         </div>
-      )}
-    </div>
+      </div>
+
+      <Modal isOpen={dialog === "add"} onClose={closeDialog} title={`Add item to ${metric.name}`}>
+        <SubmetricForm metricId={metric.id} onClose={closeDialog} onSubmit={closeDialog} />
+      </Modal>
+      <Modal isOpen={dialog === "edit"} onClose={closeDialog} title="Edit metric">
+        <MetricForm metric={metric} onClose={closeDialog} onSubmit={closeDialog} />
+      </Modal>
+      <ConfirmDeleteDialog isOpen={dialog === "delete"} onClose={closeDialog}
+        title={`Delete ${metric.name}?`}
+        description="This also deletes all its items and every entry you've logged for them. You can't undo this."
+        onDelete={() => deleteMetric(metric.id)} />
+    </section>
   );
 }

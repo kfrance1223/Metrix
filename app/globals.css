@@ -42,7 +42,6 @@
   --surface: #ece7df;
   --nav-bg: #ffffff;
   --input-bg: #f5f1ec;
-  --gauge-track: #e0d9cf;
   --scrollbar-track: #f5f1ec;
   --scrollbar-thumb: #d6cfc4;
   --scrollbar-thumb-hover: #b8ae9e;
@@ -91,7 +90,6 @@
   --surface: #2a2a2a;
   --nav-bg: #111111;
   --input-bg: #1e1e1e;
-  --gauge-track: #333333;
   --scrollbar-track: #171717;
   --scrollbar-thumb: #333333;
   --scrollbar-thumb-hover: #444444;
@@ -189,27 +187,6 @@ body {
 .dark .score-gradient {
   background: linear-gradient(145deg, #1e1e1e 0%, #262626 50%, #222222 100%);
   border-color: #363636;
-}
-
-/* Glow effects */
-.text-glow {
-  text-shadow: none;
-}
-
-.dark .text-glow {
-  text-shadow: 0 0 24px rgba(253, 230, 138, 0.25);
-}
-
-/* Semicircular gauge SVG */
-.gauge-track {
-  stroke: var(--gauge-track);
-  fill: none;
-}
-
-.gauge-fill {
-  fill: none;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.6s ease-out;
 }
 
 /* Scrollbar */

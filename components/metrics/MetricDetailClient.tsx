@@ -8,15 +8,15 @@ import LogEntryButton from "./LogEntryButton";
 import MetricChart from "./MetricChart";
 import ProgressBar from "./ProgressBar";
 import StreakBadge from "./StreakBadge";
-import { formatValue, type DayPoint } from "@/lib/history";
+import { formatProgress, type DayPoint } from "@/lib/history";
 import type { MetricWithScore, SubmetricWithScore, TrackingPeriod } from "@/types";
 
 const RANGE_OPTIONS = [7, 30, 90];
 
-const PERIOD_LABELS: Record<TrackingPeriod, { current: string; previous: string }> = {
-  daily: { current: "today", previous: "vs this time yesterday" },
-  weekly: { current: "this week", previous: "vs this point last week" },
-  monthly: { current: "this month", previous: "vs this point last month" },
+const PREVIOUS_PERIOD: Record<TrackingPeriod, string> = {
+  daily: "vs this time yesterday",
+  weekly: "vs this point last week",
+  monthly: "vs this point last month",
 };
 
 export interface SubmetricDetail {
@@ -38,7 +38,7 @@ function Trend({ points, period }: { points: number; period: TrackingPeriod }) {
     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
       {points !== 0 && <Icon size={12} aria-hidden />}
       {points === 0 ? "No change" : `${points > 0 ? "Up" : "Down"} ${Math.abs(points)} pts`}{" "}
-      {PERIOD_LABELS[period].previous}
+      {PREVIOUS_PERIOD[period]}
     </span>
   );
 }
@@ -80,14 +80,6 @@ export default function MetricDetailClient({
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {items.map(({ submetric, points, trend, history }) => {
-          const { unit_type, unit_label, target_value, tracking_period } = submetric;
-          const current = formatValue(submetric.currentPeriodValue, unit_type, unit_label);
-          const isNumber = unit_type === "number" || unit_type === "time";
-          const progress =
-            unit_type === "boolean"
-              ? current
-              : `${isNumber ? formatValue(submetric.currentPeriodValue, unit_type, null) : current} of ${formatValue(target_value, unit_type, unit_label)}`;
-
           return (
             <section key={submetric.id}
               className="min-w-0 rounded-2xl border border-card-border bg-card p-5">
@@ -98,7 +90,7 @@ export default function MetricDetailClient({
                     <StreakBadge streak={submetric.streak} />
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {progress} {PERIOD_LABELS[tracking_period].current}
+                    {formatProgress(submetric)}
                   </p>
                 </div>
                 <LogEntryButton
@@ -111,7 +103,7 @@ export default function MetricDetailClient({
                 <span className="text-xl font-semibold tabular-nums text-foreground">
                   {Math.round(submetric.score * 100)}%
                 </span>
-                {trend !== null && <Trend points={trend} period={tracking_period} />}
+                {trend !== null && <Trend points={trend} period={submetric.tracking_period} />}
               </div>
               <ProgressBar value={submetric.score} color={metric.color}
                 className="bg-foreground/10!" label={`${submetric.name} score`} />

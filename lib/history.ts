@@ -4,7 +4,7 @@ import { aggregateEntries, computeMetricScore, computeSubmetricScore } from "./s
 import { entriesBetween } from "./insights";
 import { getPeriodForDate, type PeriodWindow } from "./periods";
 import { formatDate } from "./utils";
-import type { SubmetricWithScore, UnitType } from "@/types";
+import type { SubmetricWithScore, TrackingPeriod, UnitType } from "@/types";
 
 export const HISTORY_DAYS = 90;
 
@@ -97,4 +97,22 @@ export function formatValue(value: number, unitType: UnitType, unitLabel: string
   if (unitType === "currency") return `${unitLabel ?? "$"}${number}`;
   if (unitType === "percentage") return `${number}%`;
   return unitLabel ? `${number} ${unitLabel}` : number;
+}
+
+const CURRENT_PERIOD: Record<TrackingPeriod, string> = {
+  daily: "today",
+  weekly: "this week",
+  monthly: "this month",
+};
+
+/** Progress in the current period, e.g. "4,000 of 10,000 steps today", "Not done today". */
+export function formatProgress(submetric: SubmetricWithScore): string {
+  const { unit_type, unit_label, target_value, currentPeriodValue, tracking_period } = submetric;
+  const isNumber = unit_type === "number" || unit_type === "time";
+  const current = formatValue(currentPeriodValue, unit_type, isNumber ? null : unit_label);
+  const progress =
+    unit_type === "boolean"
+      ? current
+      : `${current} of ${formatValue(target_value, unit_type, unit_label)}`;
+  return `${progress} ${CURRENT_PERIOD[tracking_period]}`;
 }

@@ -89,12 +89,12 @@ Recommendations are scoped to Fitness and Finance categories. Each formula carri
 **Client Components** (`"use client"`):
 - `components/metrics/DashboardClient.tsx` — Dashboard interactivity
 - `components/dashboard/LogToday.tsx` — Items still below target, with one-tap logging for yes/no items
-- `components/metrics/MetricsPageClient.tsx` — Accordion CRUD for metrics/submetrics
+- `components/metrics/MetricsPageClient.tsx` — Manage metrics and items: log, add, edit, delete
 - `components/metrics/MetricDetailClient.tsx` — Metric detail layout; one 7/30/90-day range drives every chart
 - `components/metrics/DetailedMetricCard.tsx` — Metric score over time
 - `components/metrics/MetricChart.tsx` — One submetric's daily values in its own unit
 - `components/metrics/LogEntryButton.tsx` — Opens `EntryForm` in a HeroUI modal
-- `components/metrics/MetricForm.tsx` — Create/edit metric modal
+- `components/metrics/MetricForm.tsx` — Create or edit a metric (shown in `Modal`)
 - `components/metrics/PersonalizedRecommendationsPanel.tsx` — Profile-based recommendation cards with accept/dismiss
 - `components/onboarding/OnboardingClient.tsx` — Two-step flow: template selection + optional profile setup
 - `components/profile/ProfileFormClient.tsx` — Multi-section profile form with progressive disclosure
@@ -142,11 +142,11 @@ Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in
 
 ### Theme
 
-Amber/gold palette. CSS custom properties in `app/globals.css` with light and dark variants. Custom classes: `card-gradient`, `text-glow`, `accent`, `pine`.
+Amber/gold palette. CSS custom properties in `app/globals.css` with light and dark variants. Custom classes: `card-gradient`, `accent`, `pine`.
 
 ### UI Components
 
-Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn component library. shadcn configured with `radix-nova` style in `components.json`.
+Primitives in `components/ui/` (Button, Input, and HeroUI-based Modal, ConfirmDeleteDialog, ActionsMenu) — not full shadcn component library. shadcn configured with `radix-nova` style in `components.json`.
 
 ## Conventions
 

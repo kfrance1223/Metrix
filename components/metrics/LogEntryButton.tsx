@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Modal } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { Plus } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import EntryForm from "./EntryForm";
 import type { Submetric } from "@/types";
 
@@ -27,24 +28,13 @@ export default function LogEntryButton({ submetrics, submetric }: LogEntryButton
         {submetric ? "Log" : "Log entry"}
       </Button>
 
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
-        <Modal.Container size="sm">
-          <Modal.Dialog>
-            {/* HeroUI reads --muted as a text color; this theme uses it as a background. */}
-            <Modal.CloseTrigger className="text-muted-foreground!" />
-            <Modal.Header>
-              <Modal.Heading>Log entry</Modal.Heading>
-            </Modal.Header>
-            <Modal.Body>
-              <EntryForm
-                submetrics={submetrics}
-                defaultSubmetricId={submetric?.id}
-                onLogged={() => setIsOpen(false)}
-              />
-            </Modal.Body>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Log entry">
+        <EntryForm
+          submetrics={submetrics}
+          defaultSubmetricId={submetric?.id}
+          onLogged={() => setIsOpen(false)}
+        />
+      </Modal>
     </>
   );
 }
