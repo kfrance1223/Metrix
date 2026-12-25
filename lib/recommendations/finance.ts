@@ -111,10 +111,8 @@ export function generateFinanceRecommendations(profile: FinanceProfileInput): Fo
 
     let reasoning = `${effectiveRate}% of monthly income toward investments.`;
     if (profile.has_employer_match && profile.employer_match_percent) {
-      reasoning += ` Optimized to capture full employer match (${profile.employer_match_percent}%).`;
+      reasoning += ` That captures your full employer match (${profile.employer_match_percent}%).`;
     }
-    reasoning += ' Labeled generically as "Retirement Contributions" — adjust to your local retirement vehicle.';
-
     results.push({
       formula_id: profile.has_employer_match ? 'investment_employer_match' : 'investment_base',
       target_value: target,

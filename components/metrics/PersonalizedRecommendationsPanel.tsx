@@ -4,6 +4,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatValue } from "@/lib/history";
 import {
@@ -30,34 +32,18 @@ export default function PersonalizedRecommendationsPanel({
 
   if (!hasProfile) {
     return (
-      <div className="rounded-2xl border border-card-border bg-card p-5">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-accent">
-              <circle cx="8" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-foreground/90">
-              Get personalized targets
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Complete your profile for evidence-based target recommendations.
-            </p>
-          </div>
+      <section className="flex flex-col items-start gap-4 rounded-2xl border border-card-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">Get personalized targets</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Fill in your profile and we&apos;ll suggest targets that fit you.
+          </p>
         </div>
-        <Link
-          href="/profile"
-          className="inline-flex items-center gap-1.5 mt-2 px-4 py-1.5 rounded-lg text-xs font-medium
-            bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
-        >
+        <Link href="/profile"
+          className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-card-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5">
           Set up profile
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
         </Link>
-      </div>
+      </section>
     );
   }
 
@@ -112,120 +98,68 @@ export default function PersonalizedRecommendationsPanel({
 
   return (
     <section>
-      <div className="flex items-end justify-between mb-4">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-          className="flex items-center gap-3 cursor-pointer group text-left"
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 12 12"
-            fill="none"
-            className={`text-muted-foreground transition-transform duration-200 ${expanded ? "rotate-90" : ""}`}
-          >
-            <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div>
-            <h2 className="text-base font-semibold text-foreground group-hover:text-foreground/85 transition-colors flex items-center gap-2">
-              Personalized recommendations
-              <span className="text-xs font-medium text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-full">
-                {recs.length}
-              </span>
-            </h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Evidence-based target suggestions from your profile.
-            </p>
-          </div>
-        </button>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">
+            <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded}
+              className="flex cursor-pointer items-center gap-2">
+              Suggested targets
+              <span className="text-sm font-normal text-muted-foreground">{recs.length}</span>
+              <ChevronDown aria-hidden
+                className={`size-4 text-muted-foreground transition-transform ${expanded ? "" : "-rotate-90"}`} />
+            </button>
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Based on your profile. Accepting one changes that item&apos;s target, so its score may move.
+          </p>
+        </div>
 
         {expanded && recs.length > 1 && (
-          <button
-            onClick={handleAcceptAll}
-            disabled={isPending}
-            className="text-xs font-medium text-accent hover:text-accent-light transition-colors cursor-pointer disabled:opacity-50"
-          >
+          <Button variant="ghost" onClick={handleAcceptAll} disabled={isPending} className="shrink-0">
             Accept all
-          </button>
+          </Button>
         )}
       </div>
 
       {expanded && (
-        <>
-          <p className="text-xs text-muted-foreground mb-3">
-            Your score may temporarily change as targets adjust. Accepting updates the submetric&apos;s target value.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recs.map((rec) => {
-              const isProcessing = processingIds.has(rec.id);
-              return (
-                <div
-                  key={rec.id}
-                  className={`rounded-2xl border border-card-border bg-card p-4 ${isProcessing ? "opacity-60" : ""}`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-accent shrink-0">
-                          <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-                          <path d="M7 4.5v3M5 7.5l2 2 2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span className="text-sm font-semibold text-foreground/90">
-                          {rec.submetric_name}
-                        </span>
-                      </div>
-                      <span className={"shrink-0 text-xs text-muted-foreground"}>
-                        {rec.confidence} confidence
-                      </span>
-                    </div>
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {recs.map((rec) => {
+            const isProcessing = processingIds.has(rec.id);
+            const format = (value: number) => formatValue(value, rec.unit_type, rec.unit_label, currency);
+            return (
+              <li key={rec.id}
+                className={`flex flex-col rounded-2xl border border-card-border bg-card p-5 ${isProcessing ? "opacity-60" : ""}`}>
+                <h3 className="text-sm font-semibold text-foreground">{rec.submetric_name}</h3>
+                <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
+                  <span aria-hidden className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: rec.metric_color }} />
+                  {rec.metric_name}
+                </p>
 
-                    {rec.current_target != null && (
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs text-muted-foreground">
-                          {formatValue(rec.current_target, rec.unit_type, rec.unit_label, currency)}
-                        </span>
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-accent">
-                          <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span className="text-xs font-semibold text-accent">
-                          {formatValue(rec.recommended_target, rec.unit_type, rec.unit_label, currency)}
-                        </span>
-                      </div>
-                    )}
+                <p className="mt-4 text-xl font-semibold tabular-nums text-foreground">
+                  {format(rec.recommended_target)}
+                </p>
+                {rec.current_target != null && (
+                  <p className="text-sm text-muted-foreground">Now {format(rec.current_target)}</p>
+                )}
 
-                    <p className="text-xs text-foreground/65 mb-3 leading-relaxed">
-                      {rec.reasoning}
-                    </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{rec.reasoning}</p>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleAccept(rec.id)}
-                        disabled={isProcessing}
-                        className="h-8 px-3 rounded-lg text-xs font-medium cursor-pointer
-                          bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
-                      >
-                        Accept
-                      </button>
-                      <button
-                        onClick={() => handleDismiss(rec.id)}
-                        disabled={isProcessing}
-                        className="h-8 px-3 rounded-lg text-xs text-muted-foreground hover:text-foreground/70 hover:bg-foreground/5
-                          cursor-pointer transition-colors disabled:opacity-50"
-                      >
-                        Dismiss
-                      </button>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {rec.metric_name}
-                    </p>
-                  </div>
+                <div className="mt-auto flex items-center gap-2 pt-4">
+                  <button onClick={() => handleAccept(rec.id)} disabled={isProcessing}
+                    aria-label={`Accept the ${rec.submetric_name} target`}
+                    className="min-h-10 cursor-pointer rounded-full border border-card-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 disabled:cursor-default disabled:opacity-50">
+                    Accept
+                  </button>
+                  <Button variant="ghost" onClick={() => handleDismiss(rec.id)} disabled={isProcessing}
+                    aria-label={`Dismiss the ${rec.submetric_name} target`}>
+                    Dismiss
+                  </Button>
                 </div>
-              );
-            })}
-          </div>
-        </>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );
