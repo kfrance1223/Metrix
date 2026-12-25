@@ -70,10 +70,10 @@ export function computeStepTarget(activityLevel: string): number {
   return STEP_TARGETS[activityLevel] ?? STEP_TARGETS.moderately_active;
 }
 
-/** Exercise minutes per week based on goal, converted to daily hours. */
-export function computeExerciseMinutesPerDay(fitnessGoal: string): number {
+/** Exercise hours per day, from the weekly minutes for a goal. */
+export function computeExerciseHoursPerDay(fitnessGoal: string): number {
   const weeklyMinutes = EXERCISE_MINUTES[fitnessGoal] ?? EXERCISE_MINUTES.maintain;
-  return Math.round((weeklyMinutes / 7) * 10) / 10; // 1 decimal
+  return Math.round((weeklyMinutes / 7 / 60) * 100) / 100;
 }
 
 /** Sleep hours based on age bracket (NSF guidelines). */
@@ -174,13 +174,13 @@ export function generateFitnessRecommendations(profile: FitnessProfileInput): Fo
 
   // Exercise target (requires goal)
   if (profile.fitness_goal) {
-    const dailyHours = computeExerciseMinutesPerDay(profile.fitness_goal);
+    const dailyHours = computeExerciseHoursPerDay(profile.fitness_goal);
     const weeklyMinutes = EXERCISE_MINUTES[profile.fitness_goal] ?? 150;
 
     results.push({
       formula_id: 'who_exercise_guidelines',
       target_value: dailyHours,
-      reasoning: `WHO recommends ${weeklyMinutes} min/week of moderate activity for ${profile.fitness_goal.replace('_', ' ')} goal (≈${dailyHours} hrs/day).`,
+      reasoning: `WHO recommends ${weeklyMinutes} min/week of moderate activity for ${profile.fitness_goal.replace('_', ' ')} goal (about ${Math.round(weeklyMinutes / 7)} min a day).`,
       confidence: 'medium',
       match_keywords: ['exercise', 'exercise hours', 'workout', 'training', 'gym', 'exercise minutes', 'active minutes'],
       canonical_name: 'Exercise Hours',

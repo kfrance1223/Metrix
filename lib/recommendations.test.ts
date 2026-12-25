@@ -43,7 +43,8 @@ test("recommended targets are converted to the item's own unit", () => {
   const goal: Partial<UserProfile> = { fitness_goal: "maintain" };
   const hours = targetFor(goal, "Fitness", { name: "Exercise", unit_type: "time", unit_label: "hrs" });
   const minutes = targetFor(goal, "Fitness", { name: "Exercise", unit_type: "time", unit_label: "mins" });
-  assert.equal(minutes, Math.round(hours! * 60));
+  assert.equal(hours, 0.36); // 150 minutes a week
+  assert.equal(minutes, 22);
 });
 
 test("items that can't hold a formula's kind of target get no recommendation", () => {

@@ -70,7 +70,7 @@ Pure functions, run on the server for the metric detail page:
 Pure computation layer generating evidence-based target recommendations from user profile data. No external APIs — all formulas are peer-reviewed and computed locally.
 
 - **`constants.ts`** — All magic numbers: activity multipliers, calorie adjustments, protein ranges, sleep brackets, budget ratios
-- **`fitness.ts`** — `computeBMR()` (Mifflin-St Jeor), `computeTDEE()`, `computeCalorieTarget()`, `computeProteinTarget()`, `computeStepTarget()`, `computeExerciseMinutesPerDay()`, `computeSleepTarget()` (NSF), `computeWaterTarget()`, `generateFitnessRecommendations(profile)`
+- **`fitness.ts`** — `computeBMR()` (Mifflin-St Jeor), `computeTDEE()`, `computeCalorieTarget()`, `computeProteinTarget()`, `computeStepTarget()`, `computeExerciseHoursPerDay()`, `computeSleepTarget()` (NSF), `computeWaterTarget()`, `generateFitnessRecommendations(profile)`
 - **`finance.ts`** — `computeSavingsRate()` (50/30/20 rule), `computeEmergencyFundTarget()`, `computeInvestmentTarget()`, `generateFinanceRecommendations(profile)`
 - **`engine.ts`** — `generateAllRecommendations(profile, metrics)` orchestrates formula generation + keyword-based submetric matching
 - **`types.ts`** — Internal types (`FormulaResult`, `FitnessProfileInput`, `FinanceProfileInput`)
