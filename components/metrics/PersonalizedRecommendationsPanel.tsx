@@ -28,6 +28,7 @@ export default function PersonalizedRecommendationsPanel({
   const [isPending, startTransition] = useTransition();
   const [expanded, setExpanded] = useState(true);
   const [recs, setRecs] = useState(initialRecs);
+  const [error, setError] = useState<string | null>(null);
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
 
   if (!hasProfile) {
@@ -50,6 +51,7 @@ export default function PersonalizedRecommendationsPanel({
   if (recs.length === 0) return null;
 
   const handleAccept = (id: string) => {
+    setError(null);
     setProcessingIds((prev) => new Set(prev).add(id));
     startTransition(async () => {
       try {
@@ -57,6 +59,7 @@ export default function PersonalizedRecommendationsPanel({
         setRecs((prev) => prev.filter((r) => r.id !== id));
       } catch (err) {
         console.error("Failed to accept recommendation:", err);
+        setError("Couldn't change that target. Try again.");
       } finally {
         setProcessingIds((prev) => {
           const next = new Set(prev);
@@ -68,6 +71,7 @@ export default function PersonalizedRecommendationsPanel({
   };
 
   const handleDismiss = (id: string) => {
+    setError(null);
     setProcessingIds((prev) => new Set(prev).add(id));
     startTransition(async () => {
       try {
@@ -75,6 +79,7 @@ export default function PersonalizedRecommendationsPanel({
         setRecs((prev) => prev.filter((r) => r.id !== id));
       } catch (err) {
         console.error("Failed to dismiss recommendation:", err);
+        setError("Couldn't dismiss that suggestion. Try again.");
       } finally {
         setProcessingIds((prev) => {
           const next = new Set(prev);
@@ -86,12 +91,14 @@ export default function PersonalizedRecommendationsPanel({
   };
 
   const handleAcceptAll = () => {
+    setError(null);
     startTransition(async () => {
       try {
         await acceptAllRecommendations();
         setRecs([]);
       } catch (err) {
         console.error("Failed to accept all recommendations:", err);
+        setError("Couldn't change your targets. Try again.");
       }
     });
   };
@@ -120,6 +127,8 @@ export default function PersonalizedRecommendationsPanel({
           </Button>
         )}
       </div>
+
+      {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
 
       {expanded && (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
