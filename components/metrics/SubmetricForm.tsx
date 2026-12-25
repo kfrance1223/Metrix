@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { createSubmetric, updateSubmetric } from "@/lib/actions";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import type { Submetric, UnitType, TrackingPeriod, AggregationType } from "@/types";
 
 interface SubmetricFormProps {
@@ -31,27 +32,6 @@ const AGGREGATION_TYPES: { value: AggregationType; label: string }[] = [
   { value: "sum", label: "Add them up (steps, spending)" },
   { value: "latest", label: "Use the latest (weight, balance)" },
 ];
-
-interface SelectProps<T extends string> {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}
-
-function Select<T extends string>({ label, value, options, onChange }: SelectProps<T>) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)}
-        className="w-full min-w-0 rounded-xl border border-input-border bg-input px-3 py-2 text-foreground focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/20">
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 export default function SubmetricForm({
   metricId, submetric, onClose, onSubmit,

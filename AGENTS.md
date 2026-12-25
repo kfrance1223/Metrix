@@ -147,11 +147,11 @@ Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in
 
 ### Theme
 
-Amber/gold palette. CSS custom properties in `app/globals.css` with light and dark variants. Custom classes: `card-gradient`, `accent`, `pine`.
+Amber/gold palette. CSS custom properties in `app/globals.css` with light and dark variants. Custom colors: `accent`, `pine`. Cards are flat: `rounded-2xl border border-card-border bg-card`.
 
 ### UI Components
 
-Primitives in `components/ui/` (Button, Input, and HeroUI-based Modal, ConfirmDeleteDialog, ActionsMenu) — not full shadcn component library. shadcn configured with `radix-nova` style in `components.json`.
+Primitives in `components/ui/` (Button, Input, Select, and HeroUI-based Modal, ConfirmDeleteDialog, ActionsMenu) — not full shadcn component library. shadcn configured with `radix-nova` style in `components.json`.
 
 ## Conventions
 

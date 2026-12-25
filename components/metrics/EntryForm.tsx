@@ -72,7 +72,7 @@ export default function EntryForm({
 
   if (submetrics.length === 0) {
     return (
-      <div className="card-gradient rounded-2xl p-4">
+      <div className="rounded-2xl border border-card-border bg-card p-4">
         <p className="text-sm text-muted-foreground">No items to log. Add one first!</p>
       </div>
     );

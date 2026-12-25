@@ -24,7 +24,7 @@
   --popover: #ffffff;
   --popover-foreground: #171717;
   --primary: #d97706;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #000000;
   --secondary: #f0ebe3;
   --secondary-foreground: #292524;
   --muted: #f0ebe3;
@@ -32,7 +32,7 @@
   --accent: #d97706;
   --accent-light: #f59e0b;
   --accent-glow: #fbbf24;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #000000;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e5e0d8;
   --input: #f5f1ec;
@@ -160,33 +160,6 @@
 
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
-
-/* Gradient card backgrounds */
-.card-gradient {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-}
-
-.dark .card-gradient {
-  background: linear-gradient(145deg, #262626 0%, #2a2a28 60%, #262625 100%);
-  border-color: #363636;
-}
-
-.card-gradient:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.06);
-}
-
-/* Overall score section gradient */
-.score-gradient {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-}
-
-.dark .score-gradient {
-  background: linear-gradient(145deg, #1e1e1e 0%, #262626 50%, #222222 100%);
-  border-color: #363636;
 }
 
 /* Scrollbar */

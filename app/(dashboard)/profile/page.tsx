@@ -24,7 +24,7 @@ export default async function ProfilePage() {
     .from("metrics")
     .select("name");
 
-  const metricNames = (metrics ?? []).map((m: any) => m.name.toLowerCase());
+  const metricNames = (metrics ?? []).map((m) => m.name.toLowerCase());
   const hasFitnessMetrics = metricNames.some((name: string) =>
     FITNESS_CATEGORY_ALIASES.some((alias) => name.includes(alias))
   );
@@ -37,10 +37,17 @@ export default async function ProfilePage() {
     : null;
 
   return (
-    <div className="py-2">
+    <div className="mx-auto max-w-2xl">
+      <header className="mb-6">
+        <h1 className="text-2xl font-semibold text-foreground">Profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          We use this to suggest targets. Every field is optional.
+        </p>
+      </header>
+
       {profileAge !== null && profileAge > 180 && (
-        <div className="max-w-2xl mx-auto mb-4 px-4 py-3 rounded-xl bg-amber-400/10 border border-amber-400/20 text-xs text-amber-400">
-          Your profile was last updated {profileAge} days ago. Consider updating your weight and income for more accurate recommendations.
+        <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-3 text-sm text-foreground">
+          You last updated your profile {profileAge} days ago. Check that your weight and income are still right.
         </div>
       )}
       <ProfileFormClient

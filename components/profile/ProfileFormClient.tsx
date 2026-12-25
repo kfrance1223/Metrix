@@ -2,11 +2,55 @@
 
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { upsertUserProfile, generateAndStoreRecommendations } from "@/lib/actions";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import type { UserProfile, ActivityLevel, FitnessGoal, EmploymentType, Sex, UnitSystem } from "@/types";
 
+const SEX_OPTIONS: { value: Sex | ""; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "other", label: "Other" },
+];
+
+const ACTIVITY_OPTIONS: { value: ActivityLevel | ""; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "sedentary", label: "Little or no exercise" },
+  { value: "lightly_active", label: "Light (1-3 days a week)" },
+  { value: "moderately_active", label: "Moderate (3-5 days a week)" },
+  { value: "very_active", label: "High (6-7 days a week)" },
+  { value: "extra_active", label: "Athlete or physical job" },
+];
+
+const GOAL_OPTIONS: { value: FitnessGoal | ""; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "lose_fat", label: "Lose fat" },
+  { value: "maintain", label: "Maintain" },
+  { value: "build_muscle", label: "Build muscle" },
+];
+
+const EMPLOYMENT_OPTIONS: { value: EmploymentType | ""; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "full_time", label: "Full time" },
+  { value: "part_time", label: "Part time" },
+  { value: "freelance", label: "Freelance" },
+  { value: "self_employed", label: "Self-employed" },
+  { value: "unemployed", label: "Unemployed" },
+];
+
+const UNIT_OPTIONS: { value: UnitSystem; label: string }[] = [
+  { value: "metric", label: "Metric (kg, cm)" },
+  { value: "imperial", label: "Imperial (lb, in)" },
+];
+
+const CURRENCY_OPTIONS = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"].map((code) => ({
+  value: code,
+  label: code,
+}));
 
 interface ProfileFormClientProps {
   initialProfile: UserProfile | null;
@@ -32,7 +76,7 @@ export default function ProfileFormClient({
   const [firstName, setFirstName] = useState(initialProfile?.first_name ?? "");
   const [lastName, setLastName] = useState(initialProfile?.last_name ?? "");
   const [dateOfBirth, setDateOfBirth] = useState(initialProfile?.date_of_birth ?? "");
-  const [sex, setSex] = useState(initialProfile?.sex ?? "");
+  const [sex, setSex] = useState<Sex | "">(initialProfile?.sex ?? "");
   const [heightCm, setHeightCm] = useState(initialProfile?.height_cm?.toString() ?? "");
   const [weightKg, setWeightKg] = useState(initialProfile?.weight_kg?.toString() ?? "");
   const [bodyFat, setBodyFat] = useState(initialProfile?.body_fat_percentage?.toString() ?? "");
@@ -47,21 +91,21 @@ export default function ProfileFormClient({
   const [employerMatchPercent, setEmployerMatchPercent] = useState(initialProfile?.employer_match_percent?.toString() ?? "");
   const [employmentType, setEmploymentType] = useState<EmploymentType | "">(initialProfile?.employment_type ?? "");
 
-  const [unitSystem, setUnitSystem] = useState(initialProfile?.unit_system ?? "metric");
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>(initialProfile?.unit_system ?? "metric");
   const [currency, setCurrency] = useState(initialProfile?.currency ?? "USD");
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
     setError(null);
     setSuccess(false);
-  
-    startTransition(async () => { 
-      
+
+    startTransition(async () => {
       try {
         await upsertUserProfile({
           first_name: firstName.trim() || null,
           last_name: lastName.trim() || null,
           date_of_birth: dateOfBirth || null,
-          sex: (sex as Sex) || null,
+          sex: sex || null,
           height_cm: heightCm ? parseFloat(heightCm) : null,
           weight_kg: weightKg ? parseFloat(weightKg) : null,
           body_fat_percentage: bodyFat ? parseFloat(bodyFat) : null,
@@ -74,13 +118,13 @@ export default function ProfileFormClient({
           has_employer_match: hasEmployerMatch,
           employer_match_percent: employerMatchPercent ? parseFloat(employerMatchPercent) : null,
           employment_type: employmentType || null,
-          unit_system: unitSystem as UnitSystem, 
+          unit_system: unitSystem,
           currency,
         });
 
         await generateAndStoreRecommendations();
 
-        if (onComplete) { 
+        if (onComplete) {
           onComplete();
         } else {
           setSuccess(true);
@@ -96,306 +140,104 @@ export default function ProfileFormClient({
   const showFitness = hasFitnessMetrics || (!hasFitnessMetrics && !hasFinanceMetrics);
   const showFinance = hasFinanceMetrics || (!hasFitnessMetrics && !hasFinanceMetrics);
 
-  const inputClass = "w-full px-3 py-2 rounded-lg bg-foreground/5 border border-card-border/50 text-foreground text-sm focus:outline-none focus:border-accent/50 transition-colors";
-  const selectClass = inputClass + " appearance-none";
-  const labelClass = "block text-xs font-medium text-muted-foreground mb-1";
-
   return (
-    <div className={compact ? "" : "max-w-2xl mx-auto"}>
-      {!compact && (
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight mb-1">
-            <span className="text-accent">Your Profile</span>
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Tell us about yourself for personalized target recommendations.
-            All fields are optional — fill in what you&apos;re comfortable sharing.
-          </p>
-        </div>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Section title="About you">
+        <Input label="First name" maxLength={50} autoComplete="given-name"
+          value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+        <Input label="Last name" maxLength={50} autoComplete="family-name"
+          value={lastName} onChange={(e) => setLastName(e.target.value)} />
+      </Section>
+
+      {showFitness && (
+        <Section title="Fitness">
+          <Input label="Date of birth" type="date" autoComplete="bday"
+            value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
+          <Select label="Sex" value={sex} options={SEX_OPTIONS} onChange={setSex} />
+          <Input label="Height (cm)" type="number" min="100" max="250" step="any"
+            value={heightCm} onChange={(e) => setHeightCm(e.target.value)} />
+          <Input label="Weight (kg)" type="number" min="30" max="300" step="any"
+            value={weightKg} onChange={(e) => setWeightKg(e.target.value)} />
+          <Input label="Body fat (%)" type="number" min="1" max="60" step="any"
+            value={bodyFat} onChange={(e) => setBodyFat(e.target.value)} />
+          <Select label="Activity level" value={activityLevel} options={ACTIVITY_OPTIONS}
+            onChange={setActivityLevel} />
+          <Select label="Goal" value={fitnessGoal} options={GOAL_OPTIONS} onChange={setFitnessGoal} />
+          <Checkbox label="Hide calorie recommendations" checked={hideCalorieRecs}
+            onChange={setHideCalorieRecs} />
+        </Section>
       )}
 
-      <div className="space-y-6">
-        <div className="card-gradient rounded-xl p-5">
-          <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent" />
-            About You
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className={labelClass}>First Name</label>
-              <input
-                type="text"
-                maxLength={50}
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="e.g. Alex"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass}>Last Name (optional)</label>
-              <input
-                type="text"
-                maxLength={50}
-                autoComplete="family-name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-        </div>
-
-        {showFitness && (
-          <div className="card-gradient rounded-xl p-5">
-            <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              Fitness Context
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Date of Birth</label>
-                <input
-                  type="date"
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Sex</label>
-                <select value={sex} onChange={(e) => setSex(e.target.value)} className={selectClass}>
-                  <option value="">Select...</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Height (cm)</label>
-                <input
-                  type="number"
-                  min="100"
-                  max="250"
-                  step="0.1"
-                  value={heightCm}
-                  onChange={(e) => setHeightCm(e.target.value)}
-                  placeholder="e.g. 175"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Weight (kg)</label>
-                <input
-                  type="number"
-                  min="30"
-                  max="300"
-                  step="0.1"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(e.target.value)}
-                  placeholder="e.g. 75"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Body Fat % (optional)</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="60"
-                  step="0.1"
-                  value={bodyFat}
-                  onChange={(e) => setBodyFat(e.target.value)}
-                  placeholder="e.g. 18"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Activity Level</label>
-                <select value={activityLevel} onChange={(e) => setActivityLevel(e.target.value as ActivityLevel | "")} className={selectClass}>
-                  <option value="">Select...</option>
-                  <option value="sedentary">Sedentary (little/no exercise)</option>
-                  <option value="lightly_active">Lightly Active (1-3 days/week)</option>
-                  <option value="moderately_active">Moderately Active (3-5 days/week)</option>
-                  <option value="very_active">Very Active (6-7 days/week)</option>
-                  <option value="extra_active">Extra Active (athlete/physical job)</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Fitness Goal</label>
-                <select value={fitnessGoal} onChange={(e) => setFitnessGoal(e.target.value as FitnessGoal | "")} className={selectClass}>
-                  <option value="">Select...</option>
-                  <option value="lose_fat">Lose Fat</option>
-                  <option value="maintain">Maintain</option>
-                  <option value="build_muscle">Build Muscle</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2 sm:col-span-2">
-                <input
-                  type="checkbox"
-                  id="hideCalorie"
-                  checked={hideCalorieRecs}
-                  onChange={(e) => setHideCalorieRecs(e.target.checked)}
-                  className="rounded border-card-border/50 accent-accent"
-                />
-                <label htmlFor="hideCalorie" className="text-xs text-muted-foreground">
-                  Hide calorie-related recommendations
-                </label>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showFinance && (
-          <div className="card-gradient rounded-xl p-5">
-            <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-400" />
-              Finance Context
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Monthly Income</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={monthlyIncome}
-                  onChange={(e) => setMonthlyIncome(e.target.value)}
-                  placeholder="e.g. 5000"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Monthly Expenses</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={monthlyExpenses}
-                  onChange={(e) => setMonthlyExpenses(e.target.value)}
-                  placeholder="e.g. 3500"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Total Debt</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={totalDebt}
-                  onChange={(e) => setTotalDebt(e.target.value)}
-                  placeholder="e.g. 15000"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Employment Type</label>
-                <select value={employmentType} onChange={(e) => setEmploymentType(e.target.value as EmploymentType | "")} className={selectClass}>
-                  <option value="">Select...</option>
-                  <option value="full_time">Full Time</option>
-                  <option value="part_time">Part Time</option>
-                  <option value="freelance">Freelance</option>
-                  <option value="self_employed">Self Employed</option>
-                  <option value="unemployed">Unemployed</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="employerMatch"
-                  checked={hasEmployerMatch}
-                  onChange={(e) => setHasEmployerMatch(e.target.checked)}
-                  className="rounded border-card-border/50 accent-accent"
-                />
-                <label htmlFor="employerMatch" className="text-xs text-muted-foreground">
-                  Employer retirement match
-                </label>
-              </div>
-              {hasEmployerMatch && (
-                <div>
-                  <label className={labelClass}>Match Percentage</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.5"
-                    value={employerMatchPercent}
-                    onChange={(e) => setEmployerMatchPercent(e.target.value)}
-                    placeholder="e.g. 6"
-                    className={inputClass}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {!compact && (
-          <div className="card-gradient rounded-xl p-5">
-            <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-400" />
-              Preferences
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Unit System</label>
-                <select value={unitSystem} onChange={(e) => setUnitSystem(e.target.value as UnitSystem)} className={selectClass}>
-                  <option value="metric">Metric (kg, cm)</option>
-                  <option value="imperial">Imperial (lb, in)</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Currency</label>
-                <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={selectClass}>
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR</option>
-                  <option value="GBP">GBP</option>
-                  <option value="CAD">CAD</option>
-                  <option value="AUD">AUD</option>
-                  <option value="JPY">JPY</option>
-                  <option value="INR">INR</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <p className="text-[11px] text-muted-foreground/60 px-1">
-          All recommendations are general wellness guidelines, not medical or financial advice.
-          Consult professionals for personalized health or investment decisions.
-        </p>
-
-        {error && <p className="text-red-400 text-sm">{error}</p>}
-        {success && (
-          <p className="text-emerald-400 text-sm">
-            Profile saved! New recommendations have been generated.
-          </p>
-        )}
-
-        <div className="flex gap-3">
-          {compact && onComplete && (
-            <button
-              type="button"
-              onClick={onComplete}
-              className="px-6 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/5 cursor-pointer transition-all duration-200"
-            >
-              Skip
-            </button>
+      {showFinance && (
+        <Section title="Finance">
+          <Input label="Monthly income" type="number" min="0" step="any"
+            value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} />
+          <Input label="Monthly expenses" type="number" min="0" step="any"
+            value={monthlyExpenses} onChange={(e) => setMonthlyExpenses(e.target.value)} />
+          <Input label="Total debt" type="number" min="0" step="any"
+            value={totalDebt} onChange={(e) => setTotalDebt(e.target.value)} />
+          <Select label="Employment" value={employmentType} options={EMPLOYMENT_OPTIONS}
+            onChange={setEmploymentType} />
+          <Checkbox label="My employer matches retirement contributions"
+            checked={hasEmployerMatch} onChange={setHasEmployerMatch} />
+          {hasEmployerMatch && (
+            <Input label="Employer match (%)" type="number" min="0" max="100" step="any"
+              value={employerMatchPercent} onChange={(e) => setEmployerMatchPercent(e.target.value)} />
           )}
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isPending}
-            className="px-8 py-2.5 rounded-xl text-sm font-semibold cursor-pointer
-              bg-linear-to-r from-accent to-accent-light hover:brightness-110
-              text-black transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50"
-          >
-            {isPending ? "Saving..." : compact ? "Save & Continue" : "Save Profile"}
-          </button>
-        </div>
+        </Section>
+      )}
+
+      {!compact && (
+        <Section title="Preferences">
+          <Select label="Units" value={unitSystem} options={UNIT_OPTIONS} onChange={setUnitSystem} />
+          <Select label="Currency" value={currency} options={CURRENCY_OPTIONS} onChange={setCurrency} />
+        </Section>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Recommendations are general wellness guidelines, not medical or financial advice.
+      </p>
+
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {success && (
+        <p role="status" className="text-sm text-foreground">
+          Profile saved. Your recommendations are up to date.
+        </p>
+      )}
+
+      <div className="flex justify-end gap-2">
+        {compact && onComplete && (
+          <Button variant="ghost" type="button" onClick={onComplete} disabled={isPending}>Skip</Button>
+        )}
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Saving…" : compact ? "Save and continue" : "Save profile"}
+        </Button>
       </div>
-    </div>
+    </form>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-card-border bg-card p-5">
+      <h2 className="mb-4 text-base font-semibold text-foreground">{title}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+interface CheckboxProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+function Checkbox({ label, checked, onChange }: CheckboxProps) {
+  return (
+    <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm text-foreground sm:col-span-2">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)}
+        className="size-4 shrink-0 accent-accent" />
+      {label}
+    </label>
   );
 }

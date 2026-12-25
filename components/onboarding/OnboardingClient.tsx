@@ -2,35 +2,33 @@
 
 import { useState, useTransition } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { ONBOARDING_TEMPLATES } from "@/lib/onboarding-templates";
+import { Check } from "lucide-react";
+import Button from "@/components/ui/Button";
+import OnboardingHeader from "./OnboardingHeader";
 import { createMetricsFromTemplates } from "@/lib/actions";
+import { ONBOARDING_TEMPLATES } from "@/lib/onboarding-templates";
 
 export default function OnboardingClient() {
   const [isPending, startTransition] = useTransition();
-  const [selected, setSelected] = useState<Set<number>>(
-    new Set(ONBOARDING_TEMPLATES.map((_, i) => i))
+  const [selected, setSelected] = useState<Set<string>>(
+    new Set(ONBOARDING_TEMPLATES.map((t) => t.name))
   );
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = (index: number) => {
+  const toggle = (name: string) => {
     setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
+      if (!next.delete(name)) next.add(name);
       return next;
     });
   };
 
-  const handleSubmit = () => {
+  // The action redirects: to the profile step, or to the dashboard when skipping.
+  const submit = (names: Set<string>) => {
     setError(null);
-    const templates = ONBOARDING_TEMPLATES.filter((_, i) => selected.has(i));
-    if (templates.length === 0) {
-      setError("Please select at least one category, or skip to create your own later.");
-      return;
-    }
     startTransition(async () => {
       try {
-        await createMetricsFromTemplates(templates); // redirects to the profile step
+        await createMetricsFromTemplates(ONBOARDING_TEMPLATES.filter((t) => names.has(t.name)));
       } catch (err) {
         unstable_rethrow(err);
         console.error(err);
@@ -39,83 +37,52 @@ export default function OnboardingClient() {
     });
   };
 
-  const handleSkip = () => {
-    startTransition(async () => {
-      try {
-        await createMetricsFromTemplates([]);
-      } catch (err) {
-        unstable_rethrow(err);
-        console.error(err);
-        setError("Couldn't skip setup. Try again.");
-      }
-    });
-  };
-
-  // Step 1: Template selection
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center max-w-2xl mx-auto">
-      <div className="text-center mb-8">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="text-xs text-muted-foreground bg-foreground/5 px-2.5 py-0.5 rounded-full">
-            Step 1 of 2
-          </span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">
-          <span className="text-accent">Welcome to </span>
-          <span className="text-accent">Metri</span>
-          <span className="text-accent-light">X</span>
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Choose categories to start tracking. You can customize everything later.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl">
+      <OnboardingHeader
+        step="Step 1 of 2"
+        title="What do you want to track?"
+        description="Pick the metrics to start with. You can change them later."
+      />
 
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        {ONBOARDING_TEMPLATES.map((template, index) => {
-          const isSelected = selected.has(index);
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {ONBOARDING_TEMPLATES.map((template) => {
+          const isSelected = selected.has(template.name);
           return (
-            <button key={template.name} type="button" onClick={() => toggle(index)}
-              className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200
-                ${isSelected
-                  ? "border-accent/50 bg-accent/5"
-                  : "border-card-border/50 bg-card/50 hover:border-card-border"
-                }`}>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-foreground text-sm">
-                  <span className="inline-block w-3 h-3 rounded-full mr-2" style={{ backgroundColor: template.color }} />
-                  {template.name}
-                </h3>
-                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200
-                  ${isSelected ? "border-accent bg-accent" : "border-muted/40"}`}>
-                  {isSelected && (
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path d="M3 6l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {template.submetrics.map((s) => s.name).join(" \u00B7 ")}
-              </p>
+            <button key={template.name} type="button" onClick={() => toggle(template.name)}
+              aria-pressed={isSelected}
+              className={`flex cursor-pointer flex-col rounded-2xl border bg-card p-5 text-left transition-colors ${
+                isSelected ? "border-accent" : "border-card-border hover:border-foreground/25"
+              }`}>
+              <span className="flex w-full items-center gap-3">
+                <span aria-hidden className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: template.color }} />
+                <span className="flex-1 text-base font-semibold text-foreground">{template.name}</span>
+                <span aria-hidden
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${
+                    isSelected ? "border-accent bg-accent text-accent-foreground" : "border-input-border"
+                  }`}>
+                  {isSelected && <Check size={14} strokeWidth={3} />}
+                </span>
+              </span>
+              <span className="mt-2 text-sm text-muted-foreground">
+                {template.submetrics.map((s) => s.name).join(", ")}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
 
-      <div className="flex gap-3">
-        <button type="button" onClick={handleSkip} disabled={isPending}
-          className="px-6 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/5
-            cursor-pointer transition-all duration-200 disabled:opacity-50">
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="ghost" type="button" onClick={() => submit(new Set())} disabled={isPending}>
           Skip for now
-        </button>
-        <button type="button" onClick={handleSubmit} disabled={isPending}
-          className="px-8 py-2.5 rounded-xl text-sm font-semibold cursor-pointer
-            bg-linear-to-r from-accent to-accent-light hover:brightness-110
-            text-black transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50">
-          {isPending ? "Setting up..." : "Next"}
-        </button>
+        </Button>
+        <Button type="button" onClick={() => submit(selected)}
+          disabled={isPending || selected.size === 0}>
+          {isPending ? "Setting up…" : "Continue"}
+        </Button>
       </div>
     </div>
   );

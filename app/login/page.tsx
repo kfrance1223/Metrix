@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "magic-link" | "password";
@@ -67,166 +70,96 @@ export default function LoginPage() {
     }
   };
 
+  const isSignUp = mode === "password" && passwordTab === "sign-up";
+
   if (sent) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-full max-w-sm text-center score-gradient rounded-2xl p-8">
-          <p className="text-foreground text-lg mb-2">Check your email</p>
-          <p className="text-muted-foreground text-sm">
-            We sent {mode === "magic-link" ? "a magic link" : "a confirmation link"} to{" "}
-            <strong className="text-accent">{email}</strong>.{" "}
-            {mode === "magic-link" ? "Click it to log in." : "Click it to verify your account."}
-          </p>
-          <button
-            onClick={() => { setSent(false); setError(null); }}
-            className="mt-4 text-accent hover:text-accent-light text-sm cursor-pointer transition-colors duration-200"
-          >
-            Try a different email
-          </button>
-        </div>
-      </div>
+      <LoginCard title="Check your email">
+        <p className="text-center text-sm text-muted-foreground">
+          We sent {mode === "magic-link" ? "a sign-in link" : "a confirmation link"} to{" "}
+          <strong className="font-medium break-words text-foreground">{email}</strong>.
+        </p>
+        <button type="button" onClick={() => { setSent(false); setError(null); }}
+          className="mx-auto mt-5 block cursor-pointer text-sm font-medium text-foreground underline">
+          Use a different email
+        </button>
+      </LoginCard>
     );
   }
 
-  const inputClasses =
-    "bg-input border border-input-border rounded-xl px-3 py-2.5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all duration-200";
+  let submitLabel = "Email me a link";
+  if (mode === "password") submitLabel = isSignUp ? "Create account" : "Sign in";
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="w-full max-w-sm score-gradient rounded-2xl p-8">
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold tracking-tight mb-1">
-            <span className="text-accent">Metri</span>
-            <span className="text-accent-light">X</span>
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Sign in to track your life metrics
-          </p>
-        </div>
+    <LoginCard title={isSignUp ? "Create your account" : "Sign in"}>
+      <ToggleButtonGroup
+        size="sm"
+        fullWidth
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[mode]}
+        onSelectionChange={(keys) => {
+          const next = Array.from(keys)[0];
+          if (next !== undefined) setMode(next as AuthMode);
+          setError(null);
+        }}
+        aria-label="Sign-in method"
+        className="mb-5"
+      >
+        <ToggleButton id="magic-link">Email link</ToggleButton>
+        <ToggleButton id="password">
+          <ToggleButtonGroup.Separator />
+          Password
+        </ToggleButton>
+      </ToggleButtonGroup>
 
-        <div className="flex rounded-xl bg-input p-1 mb-5">
-          <button
-            type="button"
-            onClick={() => { setMode("magic-link"); setError(null); }}
-            className={`flex-1 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-all duration-200
-              ${mode === "magic-link"
-                ? "bg-accent/15 text-accent shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-              }`}
-          >
-            Magic Link
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode("password"); setError(null); }}
-            className={`flex-1 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-all duration-200
-              ${mode === "password"
-                ? "bg-accent/15 text-accent shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-              }`}
-          >
-            Email &amp; Password
-          </button>
-        </div>
+      <form onSubmit={mode === "magic-link" ? handleMagicLink : handlePassword}
+        className="flex flex-col gap-4">
+        <Input label="Email" type="email" name="email" autoComplete="email" required
+          placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
 
-        {mode === "magic-link" ? (
-          <form onSubmit={handleMagicLink} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1">
-              <span className="text-sm text-muted-foreground">Email</span>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-                className={inputClasses}
-              />
-            </label>
-
-            {error && <p className="text-red-400 text-sm">{error}</p>}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-linear-to-r from-accent to-accent-light hover:brightness-110
-                text-black rounded-xl py-2.5 text-sm font-semibold cursor-pointer
-                transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50"
-            >
-              {loading ? "Sending..." : "Send Magic Link"}
-            </button>
-          </form>
-        ) : (
-          <>
-            <div className="flex gap-4 mb-4">
-              <button
-                type="button"
-                onClick={() => { setPasswordTab("sign-in"); setError(null); }}
-                className={`text-sm font-medium pb-1 cursor-pointer transition-all duration-200 border-b-2
-                  ${passwordTab === "sign-in"
-                    ? "text-accent border-accent"
-                    : "text-muted-foreground border-transparent hover:text-foreground"
-                  }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => { setPasswordTab("sign-up"); setError(null); }}
-                className={`text-sm font-medium pb-1 cursor-pointer transition-all duration-200 border-b-2
-                  ${passwordTab === "sign-up"
-                    ? "text-accent border-accent"
-                    : "text-muted-foreground border-transparent hover:text-foreground"
-                  }`}
-              >
-                Sign Up
-              </button>
-            </div>
-
-            <form onSubmit={handlePassword} className="flex flex-col gap-4">
-              <label className="flex flex-col gap-1">
-                <span className="text-sm text-muted-foreground">Email</span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  required
-                  className={inputClasses}
-                />
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <span className="text-sm text-muted-foreground">Password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={passwordTab === "sign-up" ? "Min 6 characters" : "Your password"}
-                  required
-                  minLength={6}
-                  className={inputClasses}
-                />
-              </label>
-
-              {error && <p className="text-red-400 text-sm">{error}</p>}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-linear-to-r from-accent to-accent-light hover:brightness-110
-                  text-black rounded-xl py-2.5 text-sm font-semibold cursor-pointer
-                  transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50"
-              >
-                {loading
-                  ? "Loading..."
-                  : passwordTab === "sign-up"
-                  ? "Create Account"
-                  : "Sign In"}
-              </button>
-            </form>
-          </>
+        {mode === "password" && (
+          <Input label={isSignUp ? "Password (at least 6 characters)" : "Password"}
+            type="password" name="password" required minLength={6}
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            value={password} onChange={(e) => setPassword(e.target.value)} />
         )}
+
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+        <Button type="submit" disabled={loading}>{loading ? "One moment…" : submitLabel}</Button>
+      </form>
+
+      {mode === "magic-link" ? (
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          New here? We&apos;ll create your account.
+        </p>
+      ) : (
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          {isSignUp ? "Already have an account?" : "New here?"}{" "}
+          <button type="button"
+            onClick={() => { setPasswordTab(isSignUp ? "sign-in" : "sign-up"); setError(null); }}
+            className="cursor-pointer font-medium text-foreground underline">
+            {isSignUp ? "Sign in" : "Create an account"}
+          </button>
+        </p>
+      )}
+    </LoginCard>
+  );
+}
+
+function LoginCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center p-4">
+      <div className="w-full max-w-sm">
+        <p className="mb-6 text-center font-display text-3xl font-semibold text-foreground">
+          Metri<span className="text-accent">X</span>
+        </p>
+        <div className="rounded-2xl border border-card-border bg-card p-6">
+          <h1 className="mb-5 text-center text-lg font-semibold text-foreground">{title}</h1>
+          {children}
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
