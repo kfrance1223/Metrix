@@ -1,7 +1,9 @@
 // Pure functions: chart series for the metric detail page, and value formatting.
 
 import { aggregateEntries, computeMetricScore, computeSubmetricScore } from "./scoring";
-import { entriesBetween, getPeriodForDate } from "./insights";
+import { entriesBetween } from "./insights";
+import { getPeriodForDate, type PeriodWindow } from "./periods";
+import { formatDate } from "./utils";
 import type { SubmetricWithScore, UnitType } from "@/types";
 
 export const HISTORY_DAYS = 90;
@@ -12,17 +14,16 @@ export interface DayPoint {
   value: number | null;
 }
 
-function lastDays(count: number, now: Date): Date[] {
-  return Array.from({ length: count }, (_, i) => {
-    const day = new Date(now);
-    day.setHours(0, 0, 0, 0);
-    day.setDate(day.getDate() - (count - 1 - i));
-    return day;
-  });
-}
-
-function dayLabel(day: Date): string {
-  return day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+/** The last `count` calendar days in `timeZone`, oldest first. */
+function lastDays(count: number, now: Date, timeZone: string): PeriodWindow[] {
+  const days: PeriodWindow[] = [];
+  let cursor = now;
+  for (let i = 0; i < count; i++) {
+    const day = getPeriodForDate("daily", cursor, timeZone);
+    days.unshift(day);
+    cursor = new Date(day.start.getTime() - 1);
+  }
+  return days;
 }
 
 /** When an item began counting: its creation, or its first entry if that was backdated. */
@@ -41,18 +42,19 @@ function trackedSince(submetric: SubmetricWithScore): number {
  */
 export function computeScoreHistory(
   submetrics: SubmetricWithScore[],
+  timeZone: string,
   days = HISTORY_DAYS,
   now = new Date()
 ): DayPoint[] {
   const items = submetrics.map((submetric) => ({ submetric, since: trackedSince(submetric) }));
 
-  return lastDays(days, now).map((day) => {
+  return lastDays(days, now, timeZone).map((day) => {
     let loggedWeight = 0;
     let totalWeight = 0;
     const scored: SubmetricWithScore[] = [];
 
     for (const { submetric, since } of items) {
-      const { start, end } = getPeriodForDate(submetric.tracking_period, day);
+      const { start, end } = getPeriodForDate(submetric.tracking_period, day.start, timeZone);
       if (end.getTime() <= since) continue; // not tracked yet
 
       const entries = entriesBetween(submetric.entries, start, end);
@@ -63,7 +65,7 @@ export function computeScoreHistory(
     }
 
     return {
-      label: dayLabel(day),
+      label: formatDate(day.start.toISOString(), timeZone),
       value:
         loggedWeight > 0 && loggedWeight >= totalWeight / 2
           ? Math.round(computeMetricScore(scored) * 100)
@@ -75,14 +77,14 @@ export function computeScoreHistory(
 /** An item's own values per day, in its own unit. Days without entries are null. */
 export function computeDailyValues(
   submetric: SubmetricWithScore,
+  timeZone: string,
   days = HISTORY_DAYS,
   now = new Date()
 ): DayPoint[] {
-  return lastDays(days, now).map((day) => {
-    const { start, end } = getPeriodForDate("daily", day);
-    const entries = entriesBetween(submetric.entries, start, end);
+  return lastDays(days, now, timeZone).map((day) => {
+    const entries = entriesBetween(submetric.entries, day.start, day.end);
     return {
-      label: dayLabel(day),
+      label: formatDate(day.start.toISOString(), timeZone),
       value: entries.length > 0 ? aggregateEntries(entries, submetric.aggregation_type) : null,
     };
   });

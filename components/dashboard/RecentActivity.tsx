@@ -1,29 +1,29 @@
-// Date-picker entries are stored at midnight, so labels are day-level, not "2h ago".
+// Backdated entries have no real time of day, so labels are day-level, not "2h ago".
 
 "use client";
 
 import { formatValue } from "@/lib/history";
+import { getPeriodForDate } from "@/lib/periods";
 import type { ActivityFeedItem } from "@/types";
 
 interface RecentActivityProps {
   items: ActivityFeedItem[];
+  timeZone: string;
 }
 
-function formatDay(iso: string): string {
+function formatDay(iso: string, timeZone: string): string {
   const date = new Date(iso);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const day = new Date(date);
-  day.setHours(0, 0, 0, 0);
+  const today = getPeriodForDate("daily", new Date(), timeZone).start;
+  const day = getPeriodForDate("daily", date, timeZone).start;
   const diffDays = Math.round((today.getTime() - day.getTime()) / 86_400_000);
 
   if (diffDays <= 0) return "Today";
   if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return date.toLocaleDateString(undefined, { weekday: "short" });
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (diffDays < 7) return date.toLocaleDateString(undefined, { weekday: "short", timeZone });
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone });
 }
 
-export default function RecentActivity({ items }: RecentActivityProps) {
+export default function RecentActivity({ items, timeZone }: RecentActivityProps) {
   return (
     <section className="rounded-2xl border border-card-border bg-card p-5">
       <h2 className="mb-2 text-base font-semibold text-foreground">
@@ -53,7 +53,7 @@ export default function RecentActivity({ items }: RecentActivityProps) {
                 className="text-xs text-muted-foreground w-16 text-right shrink-0"
                 suppressHydrationWarning
               >
-                {formatDay(item.recordedAt)}
+                {formatDay(item.recordedAt, timeZone)}
               </span>
             </li>
           ))}

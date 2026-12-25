@@ -56,9 +56,20 @@ export default function SubmetricForm({
     }
   }, [unitType]);
 
+  const handleUnitTypeChange = (next: UnitType) => {
+    setUnitType(next);
+    // Swap the untouched default so a percentage doesn't start with a 1% target.
+    if (next === "percentage" && targetValue === "1") setTargetValue("100");
+    if (unitType === "percentage" && targetValue === "100") setTargetValue("1");
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!(parseFloat(targetValue) > 0)) {
+      setError("Target must be greater than 0");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -93,7 +104,7 @@ export default function SubmetricForm({
 
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">Type</span>
-          <select value={unitType} onChange={(e) => setUnitType(e.target.value as UnitType)}
+          <select value={unitType} onChange={(e) => handleUnitTypeChange(e.target.value as UnitType)}
             className={inputClasses}>
             {UNIT_TYPES.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>

@@ -36,4 +36,4 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 
 ## Placeholders / Incomplete
 
-- No tests yet
+- Tests (`bun test`) cover only period, streak, history and scoring logic in `lib/`

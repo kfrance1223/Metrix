@@ -23,6 +23,7 @@ MetriX is a personal life-metrics dashboard. Users define weighted **metric cate
 bun run dev        # Start dev server (localhost:3000)
 bun run build      # Production build
 bun run lint       # ESLint
+bun test           # Unit tests
 bunx tsc --noEmit  # Type check
 bun run gen:types  # Regenerate types/database.ts from the local database
 ```
@@ -149,6 +150,7 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 
 ## Conventions
 
+- Day, week and month boundaries come from `getPeriodForDate()` in `lib/periods.ts` with the user's time zone (`getTimeZone()` on the server, from the `tz` cookie set by `TimeZoneSync`); never `setHours()` on the server
 - Mutations always use Server Actions, never direct Supabase calls from client components
 - Score computation happens server-side in page components, passed as props to client components
 - All scoring/insights/recommendation functions are pure (no I/O) for testability
@@ -161,4 +163,4 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 
 ## Placeholders / Incomplete
 
-- No tests yet
+- Tests (`bun test`) cover only period, streak, history and scoring logic in `lib/`

@@ -19,6 +19,7 @@ import type {
 
 interface DashboardClientProps {
   displayName: string | null;
+  timeZone: string;
   initialMetrics: MetricWithScore[];
   stats: OverviewStatsData;
   activity: ActivityFeedItem[];
@@ -30,6 +31,7 @@ interface DashboardClientProps {
 
 export default function DashboardClient({
   displayName,
+  timeZone,
   initialMetrics,
   stats,
   activity,
@@ -42,7 +44,7 @@ export default function DashboardClient({
 
   return (
     <>
-      <DashboardHeader name={displayName} />
+      <DashboardHeader name={displayName} timeZone={timeZone} />
 
       {metrics.length === 0 ? (
         <YourMetricsGrid metrics={metrics} />
@@ -57,7 +59,7 @@ export default function DashboardClient({
 
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <InsightsPanel insights={insights} />
-            <RecentActivity items={activity} />
+            <RecentActivity items={activity} timeZone={timeZone} />
           </div>
 
           <PersonalizedRecommendationsPanel

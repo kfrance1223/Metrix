@@ -16,6 +16,7 @@ export default function SubmetricRow({ submetric, onMutate }: SubmetricRowProps)
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [name, setName] = useState(submetric.name);
   const [unitType, setUnitType] = useState<UnitType>(submetric.unit_type);
@@ -27,13 +28,20 @@ export default function SubmetricRow({ submetric, onMutate }: SubmetricRowProps)
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    setError(null);
+    // The target is hidden for yes/no items, where it is always 1.
+    const target = unitType === "boolean" ? 1 : parseFloat(targetValue);
+    if (!(target > 0)) {
+      setError("Target must be greater than 0");
+      return;
+    }
     setLoading(true);
     try {
       await updateSubmetric(submetric.id, {
         name,
         unit_type: unitType,
         unit_label: unitLabel || null,
-        target_value: parseFloat(targetValue),
+        target_value: target,
         tracking_period: trackingPeriod,
         aggregation_type: aggregationType,
         weight: parseInt(weight, 10),
@@ -65,6 +73,7 @@ export default function SubmetricRow({ submetric, onMutate }: SubmetricRowProps)
     setTrackingPeriod(submetric.tracking_period);
     setAggregationType(submetric.aggregation_type);
     setWeight(String(submetric.weight));
+    setError(null);
     setEditing(false);
   };
 
@@ -106,6 +115,7 @@ export default function SubmetricRow({ submetric, onMutate }: SubmetricRowProps)
           )}
           <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="Weight" min="0" max="100" className={inputClasses} />
         </div>
+        {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
         <div className="flex justify-end gap-2 mt-1">
           <button type="button" onClick={cancelEdit}
             className="text-xs text-muted-foreground hover:text-foreground px-3 py-1 rounded-lg cursor-pointer transition-colors">

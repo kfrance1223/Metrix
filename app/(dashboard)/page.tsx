@@ -3,12 +3,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
-  getPeriodStart,
+  filterCurrentPeriod,
   aggregateEntries,
   computeSubmetricScore,
   computeMetricScore,
   computeOverallScore,
 } from "@/lib/scoring";
+import { getEntryWindowStart } from "@/lib/periods";
+import { getTimeZone } from "@/lib/server-time-zone";
 import {
   computeSubmetricStreak,
   generateDashboardInsights,
@@ -46,9 +48,8 @@ export default async function DashboardPage() {
     redirect("/onboarding");
   }
 
-  const chartCutoff = new Date();
-  chartCutoff.setDate(chartCutoff.getDate() - 30);
-  const chartCutoffISO = chartCutoff.toISOString();
+  const timeZone = await getTimeZone();
+  const chartCutoffISO = getEntryWindowStart(timeZone).toISOString();
 
   const metricsWithScores: MetricWithScore[] = await Promise.all(
     metrics.map(async (metric: any) => {
@@ -68,9 +69,10 @@ export default async function DashboardPage() {
             );
           }
 
-          const periodStart = getPeriodStart(submetric.tracking_period);
-          const periodEntries = (allEntries || []).filter(
-            (e) => new Date(e.recorded_at) >= new Date(periodStart)
+          const periodEntries = filterCurrentPeriod(
+            allEntries || [],
+            submetric.tracking_period,
+            timeZone
           );
 
           const currentPeriodValue = aggregateEntries(
@@ -103,13 +105,13 @@ export default async function DashboardPage() {
 
   for (const metric of metricsWithScores) {
     for (const sub of metric.submetrics) {
-      sub.streak = computeSubmetricStreak(sub, sub.entries);
+      sub.streak = computeSubmetricStreak(sub, sub.entries, timeZone);
     }
   }
 
   const overallScore = computeOverallScore(metricsWithScores);
-  const insights = generateDashboardInsights(metricsWithScores);
-  const recommendations = generateProgressionRecommendations(metricsWithScores);
+  const insights = generateDashboardInsights(metricsWithScores, timeZone);
+  const recommendations = generateProgressionRecommendations(metricsWithScores, timeZone);
 
   const [personalizedRecs, profile] = await Promise.all([
     getPersonalizedRecommendations().catch(() => []),
@@ -127,13 +129,14 @@ export default async function DashboardPage() {
     overallScore,
     hitRatio: countTodayHits(metricsWithScores),
     metricCount: metricsWithScores.length,
-    dailyStreak: computeDailyStreak(metricsWithScores),
+    dailyStreak: computeDailyStreak(metricsWithScores, timeZone),
   };
   const activity = getRecentActivityFeed(metricsWithScores, 8);
 
   return (
     <DashboardClient
       displayName={displayName}
+      timeZone={timeZone}
       initialMetrics={metricsWithScores}
       stats={stats}
       activity={activity}

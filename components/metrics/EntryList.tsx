@@ -7,9 +7,10 @@ const VISIBLE_COUNT = 5;
 
 interface EntryListProps {
   submetric: SubmetricWithScore;
+  timeZone: string;
 }
 
-export default function EntryList({ submetric }: EntryListProps) {
+export default function EntryList({ submetric, timeZone }: EntryListProps) {
   const sorted = [...submetric.entries].sort(
     (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime()
   );
@@ -24,7 +25,7 @@ export default function EntryList({ submetric }: EntryListProps) {
     <ul className="divide-y divide-card-border">
       {entries.map((entry) => (
         <li key={entry.id} className="flex min-h-11 items-center gap-3 text-sm">
-          <span className="w-14 shrink-0 text-muted-foreground">{formatDate(entry.recorded_at)}</span>
+          <span className="w-14 shrink-0 text-muted-foreground">{formatDate(entry.recorded_at, timeZone)}</span>
           <span className="shrink-0 font-medium tabular-nums text-foreground">
             {formatValue(entry.value, submetric.unit_type, submetric.unit_label)}
           </span>

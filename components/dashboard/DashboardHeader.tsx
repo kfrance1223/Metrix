@@ -1,5 +1,5 @@
-// Greeting and date use the viewer's time zone and can differ from the server render,
-// so hydration warnings are suppressed on them.
+// The greeting and date take the time zone as a prop: React keeps the server's text where
+// hydration warnings are suppressed. Only the locale and the minute can still differ.
 
 "use client";
 
@@ -9,9 +9,11 @@ import { Button } from "@heroui/react";
 import { Plus } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import MetricForm from "@/components/metrics/MetricForm";
+import { getHour } from "@/lib/periods";
 
 interface DashboardHeaderProps {
   name: string | null;
+  timeZone: string;
 }
 
 function greetingFor(hour: number): string {
@@ -20,16 +22,17 @@ function greetingFor(hour: number): string {
   return "Good evening";
 }
 
-export default function DashboardHeader({ name }: DashboardHeaderProps) {
+export default function DashboardHeader({ name, timeZone }: DashboardHeaderProps) {
   const router = useRouter();
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const now = new Date();
-  const greeting = greetingFor(now.getHours());
+  const greeting = greetingFor(getHour(now, timeZone));
   const dateLabel = now.toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
     day: "numeric",
+    timeZone,
   });
 
   return (
