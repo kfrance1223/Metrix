@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import type {
   Metric,
   Submetric,
@@ -261,6 +262,7 @@ export async function deleteSubmetricEntry(id: string): Promise<void> {
 
 // ============ Onboarding Actions ============
 
+/** Creates the chosen metrics, marks onboarding complete, then redirects to the next step. */
 export async function createMetricsFromTemplates(
   templates: MetricTemplate[]
 ): Promise<void> {
@@ -315,6 +317,7 @@ export async function createMetricsFromTemplates(
 
   revalidatePath('/');
   revalidatePath('/metrics');
+  redirect(templates.length > 0 ? '/onboarding/profile' : '/');
 }
 
 // ============ Profile Actions ============

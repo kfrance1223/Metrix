@@ -96,7 +96,7 @@ Recommendations are scoped to Fitness and Finance categories. Each formula carri
 - `components/metrics/LogEntryButton.tsx` — Opens `EntryForm` in a HeroUI modal
 - `components/metrics/MetricForm.tsx` — Create or edit a metric (shown in `Modal`)
 - `components/metrics/PersonalizedRecommendationsPanel.tsx` — Profile-based recommendation cards with accept/dismiss
-- `components/onboarding/OnboardingClient.tsx` — Two-step flow: template selection + optional profile setup
+- `components/onboarding/OnboardingClient.tsx` — Onboarding step 1: template selection. Step 2 is `/onboarding/profile`
 - `components/profile/ProfileFormClient.tsx` — Multi-section profile form with progressive disclosure
 - `components/providers/ThemeProvider.tsx` — next-themes wrapper
 - `app/(dashboard)/settings/page.tsx` — Theme toggle + logout
@@ -124,6 +124,7 @@ Each action authenticates via cookie, mutates via Supabase, then calls `revalida
 | `/metrics/:id`   | Metric detail          | Required |
 | `/profile`       | User profile + recs    | Required |
 | `/onboarding`    | New user setup         | Required |
+| `/onboarding/profile` | Optional profile step | Required |
 | `/settings`      | Theme + account        | Required |
 | `/login`         | Magic link or password | Public |
 | `/auth/callback` | Supabase code exchange | Public |
@@ -142,7 +143,7 @@ Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in
 
 ### Loading and Errors
 
-`loading.tsx` skeletons and `error.tsx` boundaries share `components/feedback/`. Pages throw when a fetch fails, so the error screen shows instead of empty data or 0% scores.
+`loading.tsx` skeletons and `error.tsx` boundaries share `components/feedback/`. Pages throw when a fetch fails, so the error screen shows instead of empty data or 0% scores. Next.js hides server action error messages in production, so forms show their own text, never `err.message`.
 
 ### Theme
 

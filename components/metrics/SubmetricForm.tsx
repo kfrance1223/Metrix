@@ -109,7 +109,8 @@ export default function SubmetricForm({
       else await createSubmetric({ metric_id: metricId, ...data });
       onSubmit();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save item");
+      console.error(err);
+      setError("Couldn't save this item. Try again.");
     } finally {
       setLoading(false);
     }

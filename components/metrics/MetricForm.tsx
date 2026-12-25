@@ -45,9 +45,8 @@ export default function MetricForm({
       else await createMetric(data);
       onSubmit();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save metric"
-      );
+      console.error(err);
+      setError("Couldn't save this metric. Try again.");
     } finally {
       setLoading(false);
     }

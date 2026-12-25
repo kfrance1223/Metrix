@@ -1,23 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import { ONBOARDING_TEMPLATES } from "@/lib/onboarding-templates";
 import { createMetricsFromTemplates } from "@/lib/actions";
-import ProfileFormClient from "@/components/profile/ProfileFormClient";
-import {
-  FITNESS_CATEGORY_ALIASES,
-  FINANCE_CATEGORY_ALIASES,
-} from "@/lib/recommendations/constants";
 
 export default function OnboardingClient() {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [selected, setSelected] = useState<Set<number>>(
     new Set(ONBOARDING_TEMPLATES.map((_, i) => i))
   );
   const [error, setError] = useState<string | null>(null);
-  const [step, setStep] = useState<"templates" | "profile">("templates");
 
   const toggle = (index: number) => {
     setSelected((prev) => {
@@ -28,15 +21,6 @@ export default function OnboardingClient() {
     });
   };
 
-  const selectedTemplates = ONBOARDING_TEMPLATES.filter((_, i) => selected.has(i));
-  const selectedNames = selectedTemplates.map((t) => t.name.toLowerCase());
-  const hasFitnessSelected = selectedNames.some((name) =>
-    FITNESS_CATEGORY_ALIASES.some((alias) => name.includes(alias))
-  );
-  const hasFinanceSelected = selectedNames.some((name) =>
-    FINANCE_CATEGORY_ALIASES.some((alias) => name.includes(alias))
-  );
-
   const handleSubmit = () => {
     setError(null);
     const templates = ONBOARDING_TEMPLATES.filter((_, i) => selected.has(i));
@@ -46,10 +30,11 @@ export default function OnboardingClient() {
     }
     startTransition(async () => {
       try {
-        await createMetricsFromTemplates(templates);
-        setStep("profile");
+        await createMetricsFromTemplates(templates); // redirects to the profile step
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        unstable_rethrow(err);
+        console.error(err);
+        setError("Couldn't set up your metrics. Try again.");
       }
     });
   };
@@ -58,48 +43,13 @@ export default function OnboardingClient() {
     startTransition(async () => {
       try {
         await createMetricsFromTemplates([]);
-        router.push("/");
-        router.refresh();
-      } catch { router.push("/"); }
+      } catch (err) {
+        unstable_rethrow(err);
+        console.error(err);
+        setError("Couldn't skip setup. Try again.");
+      }
     });
   };
-
-  const handleProfileComplete = () => {
-    router.push("/");
-    router.refresh();
-  };
-
-  // Step 2: Profile setup
-  if (step === "profile") {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center max-w-2xl mx-auto">
-        <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <span className="text-xs text-muted-foreground bg-foreground/5 px-2.5 py-0.5 rounded-full">
-              Step 2 of 2 — Optional
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight mb-2">
-            <span className="text-accent">Tell us about yourself</span>
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            This helps us set personalized targets instead of generic defaults.
-            You can always update this later in your profile.
-          </p>
-        </div>
-
-        <div className="w-full">
-          <ProfileFormClient
-            initialProfile={null}
-            hasFitnessMetrics={hasFitnessSelected}
-            hasFinanceMetrics={hasFinanceSelected}
-            compact
-            onComplete={handleProfileComplete}
-          />
-        </div>
-      </div>
-    );
-  }
 
   // Step 1: Template selection
   return (

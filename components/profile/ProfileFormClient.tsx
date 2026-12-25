@@ -87,7 +87,8 @@ export default function ProfileFormClient({
           router.refresh();
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        console.error(err);
+        setError("Couldn't save your profile. Try again.");
       }
     });
   };

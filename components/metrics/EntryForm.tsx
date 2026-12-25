@@ -63,7 +63,8 @@ export default function EntryForm({
       setNote("");
       onLogged?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create entry");
+      console.error(err);
+      setError("Couldn't save this entry. Try again.");
     } finally {
       setLoading(false);
     }
