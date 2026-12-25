@@ -19,6 +19,7 @@ Open issues as of 2026-12-25, most urgent first.
 
 ## P2: quality
 
+- [ ] **Upgrade Next.js and bring back the loading skeletons.** With `loading.tsx` on 16.2.7 or 16.2.12, about 1 save in 6 didn't show until a reload; 16.5.3 had no failures in 43 tries. After upgrading, revert the commit "Remove loading skeletons that block page updates".
 - [ ] **Add password reset.** Magic links cover it for now.
 - [ ] **Extend the tests.** They cover period, streak, history and scoring logic, but not server actions or the UI.
 - [ ] **Remove `@heroui-pro/react` if it isn't needed.** Nothing in `app`, `components` or `lib` imports it.
