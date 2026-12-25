@@ -1,6 +1,6 @@
 // Pure functions: everything derives from the entries passed in.
 
-import { aggregateEntries, normalizeValue } from "./scoring";
+import { aggregateEntries, computeSubmetricScore, normalizeValue } from "./scoring";
 import type {
   TrackingPeriod,
   SubmetricEntry,
@@ -159,29 +159,37 @@ export function computeSubmetricStreak(
   return result;
 }
 
-// ── Previous period score ────────────────────────────────────────────
+// ── Trend ────────────────────────────────────────────────────────────
 
-export function computePreviousPeriodScore(
-  submetric: SubmetricWithScore,
-  entries: SubmetricEntry[],
-  referenceDate?: Date
-): number {
-  const windows = getPeriodBoundaries(
-    submetric.tracking_period,
-    entries,
-    referenceDate
-  );
-  // windows[0] = current, windows[1] = previous
-  if (windows.length < 2) return 0;
-
-  const prev = windows[1];
-  const periodEntries = entries.filter((e) => {
-    const d = new Date(e.recorded_at);
-    return d >= prev.start && d < prev.end;
+export function entriesBetween(entries: SubmetricEntry[], start: Date, end: Date): SubmetricEntry[] {
+  return entries.filter((e) => {
+    const t = new Date(e.recorded_at).getTime();
+    return t >= start.getTime() && t < end.getTime();
   });
+}
 
-  const aggregated = aggregateEntries(periodEntries, submetric.aggregation_type);
-  return normalizeValue(aggregated, submetric.target_value, submetric.unit_type);
+/**
+ * Score change in points against the same point in the previous period, so a week in
+ * progress isn't compared with a finished one. Null unless both sides have entries.
+ */
+export function computeTrend(submetric: SubmetricWithScore, now = new Date()): number | null {
+  const current = getPeriodForDate(submetric.tracking_period, now);
+  const previous = getPeriodForDate(
+    submetric.tracking_period,
+    new Date(current.start.getTime() - 1)
+  );
+  const elapsed = now.getTime() - current.start.getTime();
+  const previousEnd = new Date(
+    Math.min(previous.start.getTime() + elapsed + 1, previous.end.getTime())
+  );
+
+  const currentEntries = entriesBetween(submetric.entries, current.start, current.end);
+  const previousEntries = entriesBetween(submetric.entries, previous.start, previousEnd);
+  if (currentEntries.length === 0 || previousEntries.length === 0) return null;
+
+  const score = (entries: SubmetricEntry[]) =>
+    computeSubmetricScore(submetric, aggregateEntries(entries, submetric.aggregation_type));
+  return Math.round((score(currentEntries) - score(previousEntries)) * 100);
 }
 
 // ── Overview stats ───────────────────────────────────────────────────
@@ -300,35 +308,22 @@ export function generateDashboardInsights(
     }
   }
 
-  // Biggest decline (current vs previous period)
+  // Declines, weighted across the items that have entries to compare
   for (const m of metrics) {
-    let currentTotal = 0;
-    let prevTotal = 0;
-    let weightSum = 0;
-
-    for (const sub of m.submetrics) {
-      const prevScore = computePreviousPeriodScore(sub, sub.entries, referenceDate);
-      currentTotal += sub.score * sub.weight;
-      prevTotal += prevScore * sub.weight;
-      weightSum += sub.weight;
-    }
-
+    const trends = m.submetrics.flatMap((sub) => {
+      const points = computeTrend(sub, referenceDate);
+      return points === null ? [] : [{ sub, points }];
+    });
+    const weightSum = trends.reduce((sum, t) => sum + t.sub.weight, 0);
     if (weightSum === 0) continue;
-    const currentAvg = currentTotal / weightSum;
-    const prevAvg = prevTotal / weightSum;
-    const delta = currentAvg - prevAvg;
 
-    if (delta <= -0.15) {
-      const worstSub = m.submetrics.reduce((worst, s) => {
-        const ps = computePreviousPeriodScore(s, s.entries, referenceDate);
-        const d = s.score - ps;
-        const wd = worst.score - computePreviousPeriodScore(worst, worst.entries, referenceDate);
-        return d < wd ? s : worst;
-      });
+    const delta = trends.reduce((sum, t) => sum + t.points * t.sub.weight, 0) / weightSum;
+    if (delta <= -15) {
+      const worst = trends.reduce((w, t) => (t.points < w.points ? t : w));
       candidates.push({
         type: "decline",
         icon: "warning",
-        message: `${m.name} dropped ${Math.abs(Math.round(delta * 100))}% — check ${worstSub.name}`,
+        message: `${m.name} is down ${Math.abs(Math.round(delta))} pts on the previous period. Check ${worst.sub.name}.`,
         metricId: m.id,
         priority: 3,
       });

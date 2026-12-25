@@ -8,8 +8,8 @@ import {
   computeSubmetricScore,
   computeMetricScore,
 } from "@/lib/scoring";
-import { computeSubmetricStreak } from "@/lib/insights";
-import { computeDailyValues, computeScoreHistory, computeTrend } from "@/lib/history";
+import { computeSubmetricStreak, computeTrend } from "@/lib/insights";
+import { computeDailyValues, computeScoreHistory } from "@/lib/history";
 import LogEntryButton from "@/components/metrics/LogEntryButton";
 import MetricDetailClient from "@/components/metrics/MetricDetailClient";
 import EntryList from "@/components/metrics/EntryList";

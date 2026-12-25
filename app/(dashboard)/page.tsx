@@ -31,7 +31,11 @@ export default async function DashboardPage() {
 
   if (metricsError || !metrics) {
     console.error("Failed to fetch metrics:", metricsError);
-    return <div>Error loading metrics</div>;
+    return (
+      <p role="alert" className="rounded-2xl border border-card-border bg-card p-8 text-center text-foreground">
+        Your metrics couldn&apos;t be loaded. Refresh the page to try again.
+      </p>
+    );
   }
 
   const {
@@ -66,7 +70,7 @@ export default async function DashboardPage() {
 
           const periodStart = getPeriodStart(submetric.tracking_period);
           const periodEntries = (allEntries || []).filter(
-            (e: any) => e.recorded_at >= periodStart
+            (e) => new Date(e.recorded_at) >= new Date(periodStart)
           );
 
           const currentPeriodValue = aggregateEntries(

@@ -59,15 +59,8 @@ export default function InsightsPanel({ insights }: InsightsPanelProps) {
   if (insights.length === 0) return null;
 
   return (
-    <div className="glass p-7">
-      <div className="flex items-baseline justify-between mb-5">
-        <h2 className="font-display text-2xl font-semibold text-foreground">
-          Insights
-        </h2>
-        <span className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-          {insights.length} signals
-        </span>
-      </div>
+    <section className="rounded-2xl border border-card-border bg-card p-5">
+      <h2 className="mb-3 text-base font-semibold text-foreground">Insights</h2>
       <div className="flex flex-col gap-3.5">
         {insights.map((insight, i) => (
           <div key={i} className="flex items-start gap-3">
@@ -78,6 +71,6 @@ export default function InsightsPanel({ insights }: InsightsPanelProps) {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

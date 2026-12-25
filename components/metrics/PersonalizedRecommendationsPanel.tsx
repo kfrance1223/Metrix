@@ -29,7 +29,7 @@ export default function PersonalizedRecommendationsPanel({
 
   if (!hasProfile) {
     return (
-      <div className="mt-8 glass p-5">
+      <div className="rounded-2xl border border-card-border bg-card p-5">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-accent">
@@ -112,20 +112,12 @@ export default function PersonalizedRecommendationsPanel({
     });
   };
 
-  const confidenceColor = (c: string) => {
-    switch (c) {
-      case "high": return "text-emerald-400";
-      case "medium": return "text-amber-400";
-      case "low": return "text-orange-400";
-      default: return "text-muted-foreground";
-    }
-  };
-
   return (
-    <section className="mt-2">
+    <section>
       <div className="flex items-end justify-between mb-4">
         <button
           onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
           className="flex items-center gap-3 cursor-pointer group text-left"
         >
           <svg
@@ -138,12 +130,9 @@ export default function PersonalizedRecommendationsPanel({
             <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <div>
-            <h2 className="font-display text-2xl font-semibold text-foreground group-hover:text-foreground/85 transition-colors flex items-center gap-2">
+            <h2 className="text-base font-semibold text-foreground group-hover:text-foreground/85 transition-colors flex items-center gap-2">
               Personalized recommendations
-              <span className="text-[11px] font-medium text-accent bg-accent/10 px-2 py-0.5 rounded-full">
-                From your profile
-              </span>
-              <span className="text-[11px] font-medium text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-medium text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-full">
                 {recs.length}
               </span>
             </h2>
@@ -159,14 +148,14 @@ export default function PersonalizedRecommendationsPanel({
             disabled={isPending}
             className="text-xs font-medium text-accent hover:text-accent-light transition-colors cursor-pointer disabled:opacity-50"
           >
-            Accept All
+            Accept all
           </button>
         )}
       </div>
 
       {expanded && (
         <>
-          <p className="text-[11px] text-muted-foreground/60 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             Your score may temporarily change as targets adjust. Accepting updates the submetric&apos;s target value.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -175,14 +164,9 @@ export default function PersonalizedRecommendationsPanel({
               return (
                 <div
                   key={rec.id}
-                  className={`glass-subtle p-4 relative overflow-hidden ${isProcessing ? "opacity-60" : ""}`}
+                  className={`rounded-2xl border border-card-border bg-card p-4 ${isProcessing ? "opacity-60" : ""}`}
                 >
-                  <div
-                    className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
-                    style={{ backgroundColor: rec.metric_color }}
-                  />
-
-                  <div className="pl-3">
+                  <div>
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2">
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-accent shrink-0">
@@ -193,8 +177,8 @@ export default function PersonalizedRecommendationsPanel({
                           {rec.submetric_name}
                         </span>
                       </div>
-                      <span className={`text-[10px] font-medium ${confidenceColor(rec.confidence)}`}>
-                        {rec.confidence}
+                      <span className={"shrink-0 text-xs text-muted-foreground"}>
+                        {rec.confidence} confidence
                       </span>
                     </div>
 
@@ -220,7 +204,7 @@ export default function PersonalizedRecommendationsPanel({
                       <button
                         onClick={() => handleAccept(rec.id)}
                         disabled={isProcessing}
-                        className="px-3 py-1 rounded-lg text-xs font-medium cursor-pointer
+                        className="h-8 px-3 rounded-lg text-xs font-medium cursor-pointer
                           bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
                       >
                         Accept
@@ -228,14 +212,14 @@ export default function PersonalizedRecommendationsPanel({
                       <button
                         onClick={() => handleDismiss(rec.id)}
                         disabled={isProcessing}
-                        className="px-3 py-1 rounded-lg text-xs text-muted-foreground hover:text-foreground/70 hover:bg-foreground/5
+                        className="h-8 px-3 rounded-lg text-xs text-muted-foreground hover:text-foreground/70 hover:bg-foreground/5
                           cursor-pointer transition-colors disabled:opacity-50"
                       >
                         Dismiss
                       </button>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground/60 mt-2">
+                    <p className="text-xs text-muted-foreground mt-2">
                       {rec.metric_name}
                     </p>
                   </div>

@@ -38,7 +38,7 @@ export default async function MetricsPage() {
 
           const periodStart = getPeriodStart(submetric.tracking_period);
           const periodEntries = (allEntries || []).filter(
-            (e: any) => e.recorded_at >= periodStart
+            (e) => new Date(e.recorded_at) >= new Date(periodStart)
           );
 
           const currentPeriodValue = aggregateEntries(

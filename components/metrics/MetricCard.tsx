@@ -16,40 +16,31 @@ export default function MetricCard({ metric }: MetricCardProps) {
   return (
     <Link
       href={`/metrics/${metric.id}`}
-      className="glass flex flex-col p-6 cursor-pointer group"
-      style={{
-        ["--metric-color" as string]: metric.color,
-      }}
+      className="flex flex-col rounded-2xl border border-card-border bg-card p-5 transition-colors hover:border-foreground/25"
     >
-      <div className="flex items-baseline justify-between mb-4">
-        <h3 className="font-display text-xl font-semibold text-foreground">
+      <div className="mb-3 flex items-center gap-3">
+        <span
+          aria-hidden
+          className="size-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: metric.color }}
+        />
+        <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-foreground">
           {metric.name}
         </h3>
-        <div className="flex items-baseline">
-          <span
-            className="font-display text-3xl font-semibold leading-none text-glow"
-            style={{ color: metric.color }}
-          >
-            {scorePercentage}
-          </span>
-          <span
-            className="font-display text-sm leading-none ml-0.5"
-            style={{ color: metric.color, opacity: 0.7 }}
-          >
-            %
-          </span>
-        </div>
+        <span className="text-2xl font-semibold tabular-nums text-foreground">
+          {scorePercentage}%
+        </span>
       </div>
 
       <ProgressBar
         value={metric.score}
         color={metric.color}
-        className="h-2.5"
+        className="bg-foreground/10!"
         label={`${metric.name} score`}
       />
 
-      <div className="mt-5 pt-4 border-t border-card-border/50 flex flex-col gap-3">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+      <div className="mt-4 pt-4 border-t border-card-border flex flex-col gap-3">
+        <p className="text-xs text-muted-foreground">
           Top drivers
         </p>
         {topSubmetrics.length > 0 ? (
@@ -62,7 +53,7 @@ export default function MetricCard({ metric }: MetricCardProps) {
                   <span className="opacity-60"> · {Math.round(weightShare * 100)}% weight</span>
                 </span>
               </div>
-              <ProgressBar value={submetric.score} color={metric.color} className="h-1" />
+              <ProgressBar value={submetric.score} color={metric.color} className="h-1! bg-foreground/10!" />
             </div>
           ))
         ) : (

@@ -4,7 +4,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import OverviewStats from "@/components/dashboard/OverviewStats";
 import YourMetricsGrid from "@/components/dashboard/YourMetricsGrid";
 import RecentActivity from "@/components/dashboard/RecentActivity";
-import LatestReflection from "@/components/dashboard/LatestReflection";
+import LogToday from "@/components/dashboard/LogToday";
 import InsightsPanel from "@/components/metrics/InsightsPanel";
 import RecommendationsPanel from "@/components/metrics/RecommendationsPanel";
 import PersonalizedRecommendationsPanel from "@/components/metrics/PersonalizedRecommendationsPanel";
@@ -42,40 +42,32 @@ export default function DashboardClient({
 
   return (
     <>
-      <div className="aurora-layer" aria-hidden>
-        <div className="aurora-blob aurora-blob-1" />
-        <div className="aurora-blob aurora-blob-2" />
-        <div className="aurora-blob aurora-blob-3" />
-      </div>
-      <div className="grain-overlay" aria-hidden />
+      <DashboardHeader name={displayName} />
 
-      <div className="glass-theme relative">
-        <DashboardHeader name={displayName} />
-
-        <OverviewStats stats={stats} />
-
+      {metrics.length === 0 ? (
         <YourMetricsGrid metrics={metrics} />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-12">
-          <RecentActivity items={activity} />
-          <LatestReflection />
-        </div>
-
-        {metrics.length > 0 && (
-          <div>
-            <section className="mb-10">
-              <InsightsPanel insights={insights} />
-            </section>
-
-            <PersonalizedRecommendationsPanel
-              recommendations={personalizedRecommendations}
-              hasProfile={hasProfile}
-            />
-
-            <RecommendationsPanel recommendations={recommendations} />
+      ) : (
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
+            <LogToday metrics={metrics} />
+            <OverviewStats stats={stats} />
           </div>
-        )}
-      </div>
+
+          <YourMetricsGrid metrics={metrics} />
+
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <InsightsPanel insights={insights} />
+            <RecentActivity items={activity} />
+          </div>
+
+          <PersonalizedRecommendationsPanel
+            recommendations={personalizedRecommendations}
+            hasProfile={hasProfile}
+          />
+
+          <RecommendationsPanel recommendations={recommendations} />
+        </div>
+      )}
     </>
   );
 }

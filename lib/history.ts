@@ -1,8 +1,8 @@
-// Pure functions: chart series and trends for the metric detail page.
+// Pure functions: chart series for the metric detail page, and value formatting.
 
 import { aggregateEntries, computeMetricScore, computeSubmetricScore } from "./scoring";
-import { getPeriodForDate } from "./insights";
-import type { SubmetricEntry, SubmetricWithScore, UnitType } from "@/types";
+import { entriesBetween, getPeriodForDate } from "./insights";
+import type { SubmetricWithScore, UnitType } from "@/types";
 
 export const HISTORY_DAYS = 90;
 
@@ -23,13 +23,6 @@ function lastDays(count: number, now: Date): Date[] {
 
 function dayLabel(day: Date): string {
   return day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function entriesBetween(entries: SubmetricEntry[], start: Date, end: Date): SubmetricEntry[] {
-  return entries.filter((e) => {
-    const t = new Date(e.recorded_at).getTime();
-    return t >= start.getTime() && t < end.getTime();
-  });
 }
 
 /** When an item began counting: its creation, or its first entry if that was backdated. */
@@ -93,30 +86,6 @@ export function computeDailyValues(
       value: entries.length > 0 ? aggregateEntries(entries, submetric.aggregation_type) : null,
     };
   });
-}
-
-/**
- * Score change in points against the same point in the previous period, so a week in
- * progress isn't compared with a finished one. Null unless both sides have entries.
- */
-export function computeTrend(submetric: SubmetricWithScore, now = new Date()): number | null {
-  const current = getPeriodForDate(submetric.tracking_period, now);
-  const previous = getPeriodForDate(
-    submetric.tracking_period,
-    new Date(current.start.getTime() - 1)
-  );
-  const elapsed = now.getTime() - current.start.getTime();
-  const previousEnd = new Date(
-    Math.min(previous.start.getTime() + elapsed + 1, previous.end.getTime())
-  );
-
-  const currentEntries = entriesBetween(submetric.entries, current.start, current.end);
-  const previousEntries = entriesBetween(submetric.entries, previous.start, previousEnd);
-  if (currentEntries.length === 0 || previousEntries.length === 0) return null;
-
-  const score = (entries: SubmetricEntry[]) =>
-    computeSubmetricScore(submetric, aggregateEntries(entries, submetric.aggregation_type));
-  return Math.round((score(currentEntries) - score(previousEntries)) * 100);
 }
 
 /** Format a value in its item's unit, e.g. "8,000 steps", "$120", "Done". */

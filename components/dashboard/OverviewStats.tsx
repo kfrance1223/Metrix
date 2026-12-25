@@ -4,63 +4,27 @@ interface OverviewStatsProps {
   stats: OverviewStatsData;
 }
 
-interface StatTileProps {
-  value: string;
-  suffix?: string;
-  label: string;
-  accent?: boolean;
-}
-
-function StatTile({ value, suffix, label, accent }: StatTileProps) {
-  return (
-    <div className="glass p-5">
-      <div className="flex items-baseline gap-1">
-        <span
-          className={`font-display text-4xl font-semibold leading-none ${
-            accent ? "text-accent text-glow" : "text-foreground"
-          }`}
-        >
-          {value}
-        </span>
-        {suffix && (
-          <span className="text-sm text-muted-foreground">{suffix}</span>
-        )}
-      </div>
-      <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-        {label}
-      </p>
-    </div>
-  );
-}
-
 export default function OverviewStats({ stats }: OverviewStatsProps) {
   const { overallScore, hitRatio, metricCount, dailyStreak } = stats;
 
+  const items = [
+    { label: "Overall score", value: `${Math.round(overallScore * 100)}%` },
+    { label: "Items on target", value: `${hitRatio.hit} of ${hitRatio.total}` },
+    { label: "Daily streak", value: `${dailyStreak} ${dailyStreak === 1 ? "day" : "days"}` },
+    { label: "Metrics", value: `${metricCount}` },
+  ];
+
   return (
-    <section className="mb-10">
+    <section className="rounded-2xl border border-card-border bg-card p-5">
       <h2 className="sr-only">Overview</h2>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatTile
-          value={`${Math.round(overallScore * 100)}`}
-          suffix="%"
-          label="Overall score"
-          accent
-        />
-        <StatTile
-          value={`${hitRatio.hit}`}
-          suffix={`/ ${hitRatio.total}`}
-          label="On target"
-        />
-        <StatTile
-          value={`${metricCount}`}
-          label={metricCount === 1 ? "Metric" : "Metrics"}
-        />
-        <StatTile
-          value={`${dailyStreak}`}
-          suffix={dailyStreak === 1 ? "day" : "days"}
-          label="Daily streak"
-        />
-      </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+        {items.map(({ label, value }) => (
+          <div key={label}>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -20,7 +20,7 @@ export default function RecommendationsPanel({
   if (visible.length === 0) return null;
 
   return (
-    <section className="mt-10">
+    <section>
       <Disclosure isExpanded={isExpanded} onExpandedChange={setIsExpanded}>
         <Disclosure.Heading>
           <Button
@@ -29,7 +29,7 @@ export default function RecommendationsPanel({
             className="!px-0 !py-0 !bg-transparent hover:!bg-transparent flex items-center gap-2 mb-4"
           >
             <Disclosure.Indicator className="text-muted-foreground" />
-            <h2 className="font-display text-2xl font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Progression suggestions
             </h2>
             <span className="text-xs text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-full">
@@ -44,14 +44,9 @@ export default function RecommendationsPanel({
               {visible.map((rec) => (
                 <div
                   key={rec.submetricId}
-                  className="glass-subtle p-4 relative overflow-hidden"
+                  className="rounded-2xl border border-card-border bg-card p-4"
                 >
-                  <div
-                    className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
-                    style={{ backgroundColor: rec.metricColor }}
-                  />
-
-                  <div className="pl-3">
+                  <div>
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2">
                         {rec.type === "raise_target" ? (
@@ -103,8 +98,8 @@ export default function RecommendationsPanel({
                             new Set(prev).add(rec.submetricId)
                           )
                         }
-                        className="text-muted-foreground hover:text-foreground/70 transition-colors p-0.5 cursor-pointer"
-                        aria-label="Dismiss"
+                        className="text-muted-foreground hover:text-foreground/70 transition-colors -m-1.5 flex size-8 shrink-0 items-center justify-center rounded-md cursor-pointer"
+                        aria-label={`Dismiss suggestion for ${rec.submetricName}`}
                       >
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                           <path
@@ -129,7 +124,7 @@ export default function RecommendationsPanel({
 
                     <p className="text-xs text-muted-foreground">{rec.evidence}</p>
 
-                    <p className="text-[11px] text-muted-foreground/60 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       {rec.metricName}
                     </p>
                   </div>

@@ -1,5 +1,3 @@
-// The aurora and grain layers live in DashboardClient so they only appear on "/".
-
 import BottomNav from "@/components/layout/BottomNav";
 import Sidebar from "@/components/layout/Sidebar";
 import { createClient } from "@/lib/supabase/server";

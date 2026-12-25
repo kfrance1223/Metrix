@@ -2,18 +2,11 @@
 
 "use client";
 
+import { formatValue } from "@/lib/history";
 import type { ActivityFeedItem } from "@/types";
 
 interface RecentActivityProps {
   items: ActivityFeedItem[];
-}
-
-function formatValue(item: ActivityFeedItem): string {
-  const { value, unitType, unitLabel } = item;
-  if (unitType === "boolean") return value >= 1 ? "Done" : "Missed";
-  if (unitType === "currency") return `${unitLabel ?? "$"}${value.toLocaleString()}`;
-  if (unitType === "percentage") return `${value}%`;
-  return unitLabel ? `${value.toLocaleString()} ${unitLabel}` : value.toLocaleString();
 }
 
 function formatDay(iso: string): string {
@@ -32,9 +25,9 @@ function formatDay(iso: string): string {
 
 export default function RecentActivity({ items }: RecentActivityProps) {
   return (
-    <section className="glass p-6 h-full">
-      <h2 className="font-display text-xl font-semibold text-foreground mb-4">
-        Recent Activity
+    <section className="rounded-2xl border border-card-border bg-card p-5">
+      <h2 className="mb-2 text-base font-semibold text-foreground">
+        Recent activity
       </h2>
 
       {items.length === 0 ? (
@@ -54,7 +47,7 @@ export default function RecentActivity({ items }: RecentActivityProps) {
                 {item.submetricName}
               </span>
               <span className="text-sm font-medium text-foreground/90 ml-auto shrink-0">
-                {formatValue(item)}
+                {formatValue(item.value, item.unitType, item.unitLabel)}
               </span>
               <span
                 className="text-xs text-muted-foreground w-16 text-right shrink-0"

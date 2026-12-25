@@ -37,5 +37,3 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 ## Placeholders / Incomplete
 
 - No tests yet
-- Dashboard "Latest Reflection" is a placeholder — AI-generated daily summary planned post-V1
-- Dashboard "Filters" control is visual only

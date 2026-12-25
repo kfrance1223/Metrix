@@ -54,6 +54,7 @@ All pure functions, no I/O:
 
 Pure functions operating on 30-day entry window:
 - `computeSubmetricStreak()` — consecutive periods target was met
+- `computeTrend()` — score change vs the same point in the previous period
 - `generateDashboardInsights()` — top 5 insights (strength, decline, streak, attention, perfect)
 - `generateProgressionRecommendations()` — suggest raising/lowering targets based on recent performance
 
@@ -62,7 +63,6 @@ Pure functions operating on 30-day entry window:
 Pure functions, run on the server for the metric detail page:
 - `computeScoreHistory()` — daily 0–100 score; null (a gap) when under half the weight was logged
 - `computeDailyValues()` — one submetric's daily values
-- `computeTrend()` — score change vs the same point in the previous period
 
 ### Personalized Recommendations (`lib/recommendations/`)
 
@@ -87,6 +87,7 @@ Recommendations are scoped to Fitness and Finance categories. Each formula carri
 
 **Client Components** (`"use client"`):
 - `components/metrics/DashboardClient.tsx` — Dashboard interactivity
+- `components/dashboard/LogToday.tsx` — Items still below target, with one-tap logging for yes/no items
 - `components/metrics/MetricsPageClient.tsx` — Accordion CRUD for metrics/submetrics
 - `components/metrics/MetricDetailClient.tsx` — Metric detail layout; one 7/30/90-day range drives every chart
 - `components/metrics/DetailedMetricCard.tsx` — Metric score over time
@@ -161,5 +162,3 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 ## Placeholders / Incomplete
 
 - No tests yet
-- Dashboard "Latest Reflection" is a placeholder — AI-generated daily summary planned post-V1
-- Dashboard "Filters" control is visual only

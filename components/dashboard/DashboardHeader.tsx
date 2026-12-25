@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@heroui/react";
 import { Plus } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import MetricForm from "@/components/metrics/MetricForm";
@@ -32,10 +33,10 @@ export default function DashboardHeader({ name }: DashboardHeaderProps) {
   });
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div>
         <h1
-          className="font-display text-4xl font-semibold text-foreground"
+          className="text-2xl font-semibold text-foreground"
           suppressHydrationWarning
         >
           {greeting}
@@ -46,17 +47,10 @@ export default function DashboardHeader({ name }: DashboardHeaderProps) {
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setIsFormOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium cursor-pointer
-          bg-linear-to-b from-accent to-accent-light hover:brightness-110
-          text-black transition-all duration-200
-          shadow-[0_8px_24px_-8px_var(--accent)]"
-      >
-        <Plus size={14} />
-        Metric
-      </button>
+      <Button variant="outline" onPress={() => setIsFormOpen(true)}>
+        <Plus size={16} aria-hidden />
+        New metric
+      </Button>
 
       <Modal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)}>
         <MetricForm
