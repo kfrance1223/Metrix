@@ -1,9 +1,3 @@
-/**
- * components/dashboard/YourMetricsGrid.tsx
- *
- * "Your Metrics" section — header plus the MetricCard grid.
- */
-
 import Link from "next/link";
 import { SlidersHorizontal } from "lucide-react";
 import MetricCard from "@/components/metrics/MetricCard";

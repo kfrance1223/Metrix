@@ -1,9 +1,5 @@
-/**
- * components/metrics/PersonalizedRecommendationsPanel.tsx
- *
- * Displays personalized target recommendations based on user profile.
- * Visually distinct from the existing progression-based RecommendationsPanel.
- */
+// Profile-based targets. RecommendationsPanel shows the progression-based ones.
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -31,7 +27,6 @@ export default function PersonalizedRecommendationsPanel({
   const [recs, setRecs] = useState(initialRecs);
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
 
-  // Prompt to create profile if none exists
   if (!hasProfile) {
     return (
       <div className="mt-8 glass p-5">
@@ -182,7 +177,6 @@ export default function PersonalizedRecommendationsPanel({
                   key={rec.id}
                   className={`glass-subtle p-4 relative overflow-hidden ${isProcessing ? "opacity-60" : ""}`}
                 >
-                  {/* Color accent bar */}
                   <div
                     className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
                     style={{ backgroundColor: rec.metric_color }}
@@ -204,7 +198,6 @@ export default function PersonalizedRecommendationsPanel({
                       </span>
                     </div>
 
-                    {/* Target change */}
                     {rec.current_target != null && (
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-xs text-muted-foreground">

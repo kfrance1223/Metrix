@@ -1,10 +1,3 @@
-/**
- * components/metrics/StreakBadge.tsx
- *
- * Small inline chip showing consecutive-period streak count.
- * Only renders when streak >= 2.
- */
-
 import { Chip } from "@heroui/react";
 import type { SubmetricStreak } from "@/types";
 

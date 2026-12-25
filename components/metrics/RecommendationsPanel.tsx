@@ -1,10 +1,5 @@
-/**
- * components/metrics/RecommendationsPanel.tsx
- *
- * Collapsible section with progression-based target adjustment
- * recommendations. Uses HeroUI Disclosure and is collapsed by default so
- * it doesn't compete with the personalized recommendations panel above.
- */
+// Progression-based targets. Collapsed by default so it doesn't compete with the personalized panel.
+
 "use client";
 
 import { useState } from "react";
@@ -51,7 +46,6 @@ export default function RecommendationsPanel({
                   key={rec.submetricId}
                   className="glass-subtle p-4 relative overflow-hidden"
                 >
-                  {/* Color accent bar */}
                   <div
                     className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
                     style={{ backgroundColor: rec.metricColor }}

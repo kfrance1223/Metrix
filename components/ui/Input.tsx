@@ -1,9 +1,3 @@
-/**
- * components/ui/Input.tsx
- *
- * Reusable labeled input primitive — theme-aware.
- */
-
 import type { InputHTMLAttributes } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {

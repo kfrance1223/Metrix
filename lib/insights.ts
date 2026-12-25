@@ -1,9 +1,4 @@
-/**
- * lib/insights.ts
- *
- * Pure functions for streaks, dashboard insights, and progression recommendations.
- * No I/O — all computation derives from the 30-day entry window already fetched.
- */
+// Pure functions: everything derives from the entries passed in.
 
 import { aggregateEntries, normalizeValue } from "./scoring";
 import type {
@@ -37,7 +32,6 @@ export function getPeriodBoundaries(
   const ref = referenceDate ? new Date(referenceDate) : new Date();
   const windows: PeriodWindow[] = [];
 
-  // Find the earliest entry date
   const earliest = entries.reduce(
     (min, e) => {
       const d = new Date(e.recorded_at);
@@ -46,7 +40,6 @@ export function getPeriodBoundaries(
     new Date(entries[0].recorded_at)
   );
 
-  // Generate windows backwards from reference date until we pass the earliest entry
   let cursor = new Date(ref);
 
   for (let safety = 0; safety < 365; safety++) {
@@ -55,7 +48,6 @@ export function getPeriodBoundaries(
 
     if (start <= earliest) break;
 
-    // Move cursor to just before this period's start
     cursor = new Date(start.getTime() - 1);
   }
 
@@ -283,7 +275,6 @@ export function generateDashboardInsights(
 
   const candidates: DashboardInsight[] = [];
 
-  // Strongest metric
   const strongest = metrics.reduce((best, m) =>
     m.score > best.score ? m : best
   );
@@ -297,7 +288,6 @@ export function generateDashboardInsights(
     });
   }
 
-  // Perfect scores
   for (const m of metrics) {
     if (m.score === 1) {
       candidates.push({
@@ -345,7 +335,6 @@ export function generateDashboardInsights(
     }
   }
 
-  // Streak highlights
   for (const m of metrics) {
     for (const sub of m.submetrics) {
       if (!sub.streak) continue;
@@ -368,7 +357,6 @@ export function generateDashboardInsights(
     }
   }
 
-  // Attention needed
   const belowHalf = metrics.filter((m) => m.score < 0.5);
   if (belowHalf.length >= 2) {
     candidates.push({
@@ -404,7 +392,6 @@ export function generateProgressionRecommendations(
       const completedWindows = windows.slice(1);
       if (completedWindows.length < 2) continue;
 
-      // Limit to last 4 completed periods
       const recentWindows = completedWindows.slice(0, 4);
 
       const ratios: number[] = [];

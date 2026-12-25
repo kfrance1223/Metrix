@@ -1,11 +1,3 @@
-/**
- * components/metrics/MetricCard.tsx
- *
- * Dashboard summary card for a metric category.
- * Score numeral + full-width progress bar, then the submetrics that carry
- * the most weight in this category, each with its own mini bar.
- */
-
 import Link from "next/link";
 import ProgressBar from "./ProgressBar";
 import { getTopSubmetricsByWeight } from "@/lib/scoring";
@@ -26,7 +18,6 @@ export default function MetricCard({ metric }: MetricCardProps) {
       href={`/metrics/${metric.id}`}
       className="glass flex flex-col p-6 cursor-pointer group"
       style={{
-        // Metric-colored inner glow on hover
         ["--metric-color" as string]: metric.color,
       }}
     >

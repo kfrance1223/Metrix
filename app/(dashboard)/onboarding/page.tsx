@@ -1,10 +1,3 @@
-/**
- * app/(dashboard)/onboarding/page.tsx
- *
- * Onboarding page — shown to new users with no metrics.
- * Guards against re-entry: redirects to / if already onboarded.
- */
-
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import OnboardingClient from "@/components/onboarding/OnboardingClient";
@@ -18,7 +11,6 @@ export default async function OnboardingPage() {
 
   if (!user) redirect("/login");
 
-  // If already onboarded, go home
   if (user.user_metadata?.onboarding_completed) {
     redirect("/");
   }

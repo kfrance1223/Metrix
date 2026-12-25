@@ -1,10 +1,6 @@
-/**
- * components/dashboard/DashboardHeader.tsx
- *
- * Time-of-day greeting, today's date, and the "+ Metric" quick action.
- * Greeting and date render in the viewer's local time zone, so they may
- * differ from the server render — hydration warnings are suppressed.
- */
+// Greeting and date use the viewer's time zone and can differ from the server render,
+// so hydration warnings are suppressed on them.
+
 "use client";
 
 import { useState } from "react";

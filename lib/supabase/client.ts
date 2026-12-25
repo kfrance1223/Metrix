@@ -1,15 +1,4 @@
-/**
- * lib/supabase/client.ts
- *
- * Browser-side Supabase client.
- *
- * Use this inside Client Components ("use client") for:
- *   - Auth actions  (sign in, sign out, subscribe to session changes)
- *   - Any Supabase call triggered by a user interaction
- *
- * Do NOT use this in Server Components or Server Actions —
- * use the server client (./server.ts) there instead.
- */
+// Browser client, for Client Components. On the server, use ./server.ts.
 
 import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";

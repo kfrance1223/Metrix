@@ -1,8 +1,3 @@
-/**
- * components/ui/Modal.tsx
- *
- * Generic centered modal overlay — theme-aware.
- */
 "use client";
 
 import { useEffect, type ReactNode } from "react";
@@ -28,9 +23,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-      {/* Modal card */}
       <div className="relative card-gradient rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-black/50">
         {children}
       </div>

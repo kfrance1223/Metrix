@@ -1,9 +1,4 @@
-/**
- * components/dashboard/LatestReflection.tsx
- *
- * Placeholder slot for the AI-generated daily reflection (post-V1).
- * Reserved in the layout now so the dashboard hierarchy is final.
- */
+// Placeholder for the AI-generated daily reflection (post-V1).
 
 import { Sparkles } from "lucide-react";
 

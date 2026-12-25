@@ -1,9 +1,4 @@
-/**
- * lib/recommendations/fitness.ts
- *
- * Pure functions computing fitness-related target recommendations.
- * All formulas are peer-reviewed and well-established.
- */
+// Pure functions. Formula sources are listed in constants.ts.
 
 import type { FormulaResult, FitnessProfileInput } from './types';
 import type { Sex } from '@/types';

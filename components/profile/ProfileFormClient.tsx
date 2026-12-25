@@ -1,9 +1,5 @@
-/**
- * components/profile/ProfileFormClient.tsx
- *
- * Multi-section profile form with progressive disclosure.
- * Only shows fitness fields if user has fitness metrics, finance if finance metrics.
- */
+// Shows fitness or finance fields only if the user has matching metrics; shows both if neither.
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -33,7 +29,6 @@ export default function ProfileFormClient({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // Form state
   const [firstName, setFirstName] = useState(initialProfile?.first_name ?? "");
   const [lastName, setLastName] = useState(initialProfile?.last_name ?? "");
   const [dateOfBirth, setDateOfBirth] = useState(initialProfile?.date_of_birth ?? "");
@@ -83,7 +78,6 @@ export default function ProfileFormClient({
           currency,
         });
 
-        // Generate new recommendations based on updated profile
         await generateAndStoreRecommendations();
 
         if (onComplete) { 
@@ -120,7 +114,6 @@ export default function ProfileFormClient({
       )}
 
       <div className="space-y-6">
-        {/* About You */}
         <div className="card-gradient rounded-xl p-5">
           <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent" />
@@ -153,7 +146,6 @@ export default function ProfileFormClient({
           </div>
         </div>
 
-        {/* Fitness Section */}
         {showFitness && (
           <div className="card-gradient rounded-xl p-5">
             <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
@@ -254,7 +246,6 @@ export default function ProfileFormClient({
           </div>
         )}
 
-        {/* Finance Section */}
         {showFinance && (
           <div className="card-gradient rounded-xl p-5">
             <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
@@ -340,7 +331,6 @@ export default function ProfileFormClient({
           </div>
         )}
 
-        {/* Preferences */}
         {!compact && (
           <div className="card-gradient rounded-xl p-5">
             <h2 className="text-sm font-bold text-foreground/90 mb-4 flex items-center gap-2">
@@ -371,7 +361,6 @@ export default function ProfileFormClient({
           </div>
         )}
 
-        {/* Disclaimer */}
         <p className="text-[11px] text-muted-foreground/60 px-1">
           All recommendations are general wellness guidelines, not medical or financial advice.
           Consult professionals for personalized health or investment decisions.

@@ -1,18 +1,4 @@
-/**
- * lib/supabase/middleware.ts
- *
- * Supabase session-refresh helper — imported by the root middleware.ts.
- *
- * WHY this exists:
- *   Supabase access tokens expire every hour.  The session refresh
- *   must happen on every request so that Server Components always
- *   have a valid token when they query the database.  This helper
- *   wires up cookie read/write so the refresh-token round-trip
- *   works transparently across server and client.
- *
- * Call this at the top of the root middleware — it returns the
- * Supabase client and the current user (or null).
- */
+// Access tokens expire hourly, so the session is refreshed on every request.
 
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, type NextResponse } from "next/server";

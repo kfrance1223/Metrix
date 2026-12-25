@@ -1,9 +1,3 @@
-/**
- * components/metrics/InsightsPanel.tsx
- *
- * Dashboard panel showing 3-5 smart text insights about the user's metrics.
- */
-
 import type { DashboardInsight } from "@/types";
 
 interface InsightsPanelProps {

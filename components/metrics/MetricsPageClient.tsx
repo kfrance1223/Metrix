@@ -1,9 +1,3 @@
-/**
- * components/metrics/MetricsPageClient.tsx
- *
- * Client-side wrapper for the /metrics management page.
- * Two-column layout: metric accordion list (left) + preview panel (right).
- */
 "use client";
 
 import { useState, useTransition } from "react";

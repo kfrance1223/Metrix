@@ -1,11 +1,3 @@
-/**
- * app/(dashboard)/metrics/page.tsx
- *
- * Metrics management page (URL: /metrics)
- * Server Component: fetches metrics with submetrics and scores,
- * passes data to MetricsPageClient for accordion-based CRUD.
- */
-
 import { createClient } from "@/lib/supabase/server";
 import {
   getPeriodStart,
@@ -29,7 +21,6 @@ export default async function MetricsPage() {
     return <div>Error loading metrics</div>;
   }
 
-  // Compute scores for each metric (same pattern as dashboard)
   const chartCutoff = new Date();
   chartCutoff.setDate(chartCutoff.getDate() - 30);
   const chartCutoffISO = chartCutoff.toISOString();

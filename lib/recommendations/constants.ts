@@ -1,10 +1,5 @@
-/**
- * lib/recommendations/constants.ts
- *
- * All magic numbers, multipliers, and alias maps for the recommendation engine.
- * Sources: Mifflin-St Jeor (1990), WHO PA guidelines (2020), NSF sleep guidelines,
- * CDC step recommendations, 50/30/20 budgeting rule.
- */
+// Sources: Mifflin-St Jeor (1990), WHO PA guidelines (2020), NSF sleep guidelines,
+// CDC step recommendations, 50/30/20 budgeting rule.
 
 // ============ Activity Level Multipliers (Harris-Benedict convention) ============
 
@@ -104,20 +99,6 @@ export const DEFAULT_EMERGENCY_MONTHS = 4;
 
 /** Minimum recommended monthly investment as % of income. */
 export const BASE_INVESTMENT_RATE = 10; // percent
-
-// ============ Submetric Name Aliases (for matching) ============
-
-export const FORMULA_ALIASES: Record<string, string[]> = {
-  calories: ['calorie', 'calories', 'kcal', 'cal', 'caloric', 'daily calories', 'calorie intake'],
-  protein: ['protein', 'protein intake', 'daily protein', 'grams protein'],
-  steps: ['steps', 'step count', 'daily steps', 'walking steps', 'step'],
-  exercise: ['exercise', 'exercise hours', 'workout', 'training', 'gym', 'exercise minutes', 'workout minutes', 'active minutes'],
-  sleep: ['sleep', 'sleep hours', 'hours of sleep', 'rest', 'sleep duration'],
-  water: ['water', 'water intake', 'hydration', 'glasses of water', 'water glasses', 'daily water'],
-  savings_rate: ['savings rate', 'savings', 'saving rate', 'save rate', 'monthly savings'],
-  emergency_fund: ['emergency fund', 'emergency savings', 'rainy day fund', 'emergency'],
-  investment: ['investment', 'investment contributions', 'investing', 'invest', 'retirement', 'retirement contributions', 'monthly investment'],
-};
 
 // ============ Metric Category Aliases (for matching) ============
 

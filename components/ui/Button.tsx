@@ -1,11 +1,3 @@
-/**
- * components/ui/Button.tsx
- *
- * Reusable button primitive with theme-aware accent colors.
- *   - "primary" — green accent gradient for main actions
- *   - "ghost"   — transparent + hover for secondary actions
- */
-
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "ghost";

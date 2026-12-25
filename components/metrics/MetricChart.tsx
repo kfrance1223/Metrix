@@ -1,9 +1,3 @@
-/**
- * components/metrics/MetricChart.tsx
- *
- * Time-series line chart for a single metric.
- * Theme-aware with accent colors.
- */
 "use client";
 
 import {

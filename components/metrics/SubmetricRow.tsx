@@ -1,9 +1,3 @@
-/**
- * components/metrics/SubmetricRow.tsx
- *
- * Single submetric row within a MetricAccordion.
- * Supports inline editing and deletion.
- */
 "use client";
 
 import { useState, type FormEvent } from "react";

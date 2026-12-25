@@ -1,10 +1,3 @@
-/**
- * app/(dashboard)/profile/page.tsx
- *
- * Profile page — Server Component that fetches existing profile and metric categories,
- * then renders the ProfileFormClient.
- */
-
 import { createClient } from "@/lib/supabase/server";
 import ProfileFormClient from "@/components/profile/ProfileFormClient";
 import { FITNESS_CATEGORY_ALIASES, FINANCE_CATEGORY_ALIASES } from "@/lib/recommendations/constants";
@@ -16,14 +9,12 @@ export default async function ProfilePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Fetch existing profile
   const { data: profile } = await supabase
     .from("user_profiles")
     .select("*")
     .eq("user_id", user!.id)
     .single();
 
-  // Fetch metric names to determine which sections to show
   const { data: metrics } = await supabase
     .from("metrics")
     .select("name");
@@ -36,7 +27,6 @@ export default async function ProfilePage() {
     FINANCE_CATEGORY_ALIASES.some((alias) => name.includes(alias))
   );
 
-  // Check profile freshness
   const profileAge = profile?.updated_at
     ? Math.floor((Date.now() - new Date(profile.updated_at).getTime()) / (1000 * 60 * 60 * 24))
     : null;

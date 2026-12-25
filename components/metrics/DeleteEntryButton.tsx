@@ -1,10 +1,3 @@
-/**
- * components/metrics/DeleteEntryButton.tsx
- *
- * Client Component button for deleting an entry.
- * Calls the deleteSubmetricEntry Server Action and refreshes the page.
- */
-
 "use client";
 
 import { useState, useTransition } from "react";

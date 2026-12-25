@@ -1,9 +1,4 @@
-/**
- * lib/recommendations/engine.ts
- *
- * Orchestrates recommendation generation by matching formula results
- * to the user's existing submetrics.
- */
+// Matches formula results to the user's existing submetrics by name.
 
 import type { UserProfile, ComputedRecommendation, Metric, Submetric } from '@/types';
 import type { FormulaResult } from './types';
@@ -27,7 +22,6 @@ function matchesCategory(metricName: string, aliases: string[]): boolean {
 function matchScore(submetricName: string, keywords: string[]): number {
   const lower = submetricName.toLowerCase().trim();
 
-  // Exact match
   if (keywords.includes(lower)) return 100;
 
   // Substring match (keyword is contained in name or name in keyword)
@@ -107,7 +101,6 @@ export function generateAllRecommendations(
 ): ComputedRecommendation[] {
   const allRecommendations: ComputedRecommendation[] = [];
 
-  // Collect submetrics from fitness-related metrics
   const fitnessSubmetrics: Array<Submetric & { metric_name: string; metric_color: string }> = [];
   const financeSubmetrics: Array<Submetric & { metric_name: string; metric_color: string }> = [];
 
@@ -122,7 +115,6 @@ export function generateAllRecommendations(
     }
   }
 
-  // Generate fitness recommendations
   const fitnessResults = generateFitnessRecommendations(profile);
   if (fitnessResults.length > 0 && fitnessSubmetrics.length > 0) {
     allRecommendations.push(
@@ -130,7 +122,6 @@ export function generateAllRecommendations(
     );
   }
 
-  // Generate finance recommendations
   const financeResults = generateFinanceRecommendations(profile);
   if (financeResults.length > 0 && financeSubmetrics.length > 0) {
     allRecommendations.push(

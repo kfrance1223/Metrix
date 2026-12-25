@@ -1,12 +1,5 @@
-/**
- * types/index.ts
- *
- * Shared TypeScript types. The table interfaces mirror the Supabase schema;
- * enum unions come straight from the generated types/database.ts, so the value
- * lists live only in SQL. After a migration, run `npm run gen:types` and then
- * `npx tsc --noEmit` — the Supabase clients are typed, so any drift between
- * these interfaces and the database shows up as a compile error.
- */
+// Row interfaces mirror the schema; enum unions come from the generated types/database.ts.
+// After a migration: `npm run gen:types`, then `npx tsc --noEmit` to surface drift.
 
 import type { Database } from './database';
 

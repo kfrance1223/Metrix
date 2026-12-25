@@ -3,9 +3,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@heroui/styles";
-/*
- ---break---
- */
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -194,22 +191,7 @@ body {
   border-color: #363636;
 }
 
-/* Nav bar */
-.nav-gradient {
-  background: var(--nav-bg);
-  border-bottom: 1px solid var(--card-border);
-}
-
-.dark .nav-gradient {
-  background: linear-gradient(180deg, #111111 0%, #141414 100%);
-  border-bottom: 1px solid #2a2a2a;
-}
-
 /* Glow effects */
-.teal-glow {
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.15), 0 0 36px rgba(245, 158, 11, 0.04);
-}
-
 .text-glow {
   text-shadow: none;
 }
@@ -230,10 +212,6 @@ body {
   transition: stroke-dashoffset 0.6s ease-out;
 }
 
-.progress-fill {
-  transition: width 0.4s ease-out;
-}
-
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -251,10 +229,6 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
-
-/*
- ---break---
- */
 
 @layer base {
   * {
@@ -388,7 +362,6 @@ body {
 
 /* Glass surfaces */
 .glass,
-.glass-strong,
 .glass-subtle {
   position: relative;
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -399,12 +372,10 @@ body {
 }
 
 .glass          { background: var(--glass-bg); }
-.glass-strong   { background: var(--glass-bg-strong); border-color: var(--glass-border-strong); }
 .glass-subtle   { background: var(--glass-bg-subtle); border-radius: 1.25rem; }
 
 /* Top-edge sheen — the "wet glass" highlight */
 .glass::before,
-.glass-strong::before,
 .glass-subtle::before {
   content: "";
   position: absolute;
@@ -418,36 +389,8 @@ body {
   pointer-events: none;
 }
 
-.glass:hover,
-.glass-strong:hover {
+.glass:hover {
   border-color: var(--glass-border-strong);
-}
-
-/* Amber-tinted focal glow for the overall score shrine */
-.shrine-halo {
-  position: absolute;
-  inset: -20%;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 60%);
-  opacity: 0.28;
-  filter: blur(40px);
-  pointer-events: none;
-}
-
-.dark .shrine-halo {
-  opacity: 0.35;
-}
-
-/* Glass nav pill */
-.glass-nav {
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  box-shadow:
-    0 1px 0 var(--glass-shine) inset,
-    0 8px 32px -12px rgba(0, 0, 0, 0.35);
 }
 
 /* Recharts tooltip on glass */

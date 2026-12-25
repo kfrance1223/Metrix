@@ -1,10 +1,3 @@
-/**
- * components/dashboard/OverviewStats.tsx
- *
- * Four-up stat row: overall score, submetrics on target, metric count,
- * and daily streak. The at-a-glance "where do I stand today" block.
- */
-
 import type { OverviewStats as OverviewStatsData } from "@/types";
 
 interface OverviewStatsProps {

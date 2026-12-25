@@ -1,8 +1,3 @@
-/**
- * components/metrics/MetricAccordion.tsx
- *
- * Expandable metric card for the /metrics management page.
- */
 "use client";
 
 import { useState } from "react";
@@ -66,7 +61,6 @@ export default function MetricAccordion({
 
   return (
     <div className="card-gradient rounded-2xl overflow-hidden">
-      {/* Header */}
       <button
         type="button"
         onClick={() => { onToggle(); onSelect(); }}
@@ -88,7 +82,6 @@ export default function MetricAccordion({
         </div>
       </button>
 
-      {/* Expanded content */}
       {isExpanded && (
         <div className="px-5 pb-5 border-t border-card-border/30">
           <div className="flex items-center justify-between py-3">
@@ -105,7 +98,6 @@ export default function MetricAccordion({
             </div>
           </div>
 
-          {/* Inline edit */}
           {editing && (
             <div className="bg-background rounded-xl p-3 mb-3 border border-card-border/50 flex flex-col gap-3">
               <div className="flex gap-2">
@@ -132,7 +124,6 @@ export default function MetricAccordion({
             </div>
           )}
 
-          {/* Submetric rows */}
           {metric.submetrics.length > 0 ? (
             <div className="flex flex-col gap-1 mb-3">
               {metric.submetrics.map((sub) => (
@@ -143,7 +134,6 @@ export default function MetricAccordion({
             <p className="text-sm text-muted-foreground/60 mb-3">No tracked items yet.</p>
           )}
 
-          {/* Add submetric */}
           {showAddForm ? (
             <div className="bg-background rounded-xl p-3 border border-card-border/50">
               <SubmetricForm metricId={metric.id}

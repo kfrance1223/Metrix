@@ -1,16 +1,3 @@
-/**
- * app/layout.tsx
- *
- * Root layout — wraps every page in the app.
- *
- * - Loads the Geist font (set up by create-next-app)
- * - Sets global metadata
- * - Applies the base dark-theme classes to <body>
- *
- * Route-group layouts (e.g. (dashboard)/layout.tsx) layer their own
- * structural chrome (sidebar nav, etc.) on top of this shell.
- */
-
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ThemeProvider from "@/components/providers/ThemeProvider";

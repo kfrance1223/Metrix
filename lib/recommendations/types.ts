@@ -1,9 +1,3 @@
-/**
- * lib/recommendations/types.ts
- *
- * Internal types for the recommendation engine.
- */
-
 import type { RecommendationConfidence, Sex } from '@/types';
 
 /** A single formula result before matching to a submetric. */

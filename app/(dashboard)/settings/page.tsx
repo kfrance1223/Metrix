@@ -1,8 +1,3 @@
-/**
- * app/(dashboard)/settings/page.tsx
- *
- * Settings page — theme toggle and account actions.
- */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -29,7 +24,6 @@ export default function SettingsPage() {
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold text-foreground mb-8">Settings</h1>
 
-      {/* Appearance */}
       <div className="card-gradient rounded-2xl p-6 mb-4">
         <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">
           Appearance
@@ -69,7 +63,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Account */}
       <div className="card-gradient rounded-2xl p-6">
         <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">
           Account

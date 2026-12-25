@@ -1,16 +1,5 @@
 'use server';
 
-/**
- * lib/actions.ts
- *
- * Server Actions for all data mutations (create, update, delete).
- * Each action:
- *   1. Gets a server-side Supabase client (authenticated via cookie)
- *   2. Performs the mutation
- *   3. Calls revalidatePath() to bust Next.js cache
- *   4. Returns the mutated row or throws an error
- */
-
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type {
@@ -171,7 +160,6 @@ export async function updateSubmetric(
 export async function deleteSubmetric(id: string): Promise<void> {
   const supabase = await createClient();
 
-  // First, get the metric_id so we can revalidate its detail page
   const { data: submetric } = await supabase
     .from('submetrics')
     .select('metric_id')
@@ -208,7 +196,6 @@ export async function createSubmetricEntry(data: {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Fetch the submetric to get the metric_id for revalidation
   const { data: submetric } = await supabase
     .from('submetrics')
     .select('metric_id')
@@ -230,7 +217,6 @@ export async function createSubmetricEntry(data: {
   if (error)
     throw new Error(`Failed to create entry: ${error.message}`);
 
-  // Revalidate both dashboard and the metric detail page
   revalidatePath('/');
   if (submetric?.metric_id) {
     revalidatePath(`/metrics/${submetric.metric_id}`);
@@ -242,7 +228,6 @@ export async function createSubmetricEntry(data: {
 export async function deleteSubmetricEntry(id: string): Promise<void> {
   const supabase = await createClient();
 
-  // Fetch the entry to get the submetric_id (for metric_id)
   const { data: entry } = await supabase
     .from('submetric_entries')
     .select('submetrics!inner(metric_id)')
@@ -277,7 +262,6 @@ export async function createMetricsFromTemplates(
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Bulk-create metrics and their submetrics
   for (const template of templates) {
     const { data: metric, error: metricError } = await supabase
       .from('metrics')
@@ -316,7 +300,6 @@ export async function createMetricsFromTemplates(
     }
   }
 
-  // Mark onboarding as completed
   await supabase.auth.updateUser({
     data: { onboarding_completed: true },
   });
@@ -372,7 +355,6 @@ export async function upsertUserProfile(data: {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Check if profile already exists
   const { data: existing } = await supabase
     .from('user_profiles')
     .select('id')
@@ -402,7 +384,6 @@ export async function upsertUserProfile(data: {
     profile = created;
   }
 
-  // Expire all pending recommendations when profile changes
   await supabase
     .from('target_recommendations')
     .update({ status: 'expired', updated_at: new Date().toISOString() })
@@ -424,7 +405,6 @@ export async function generateAndStoreRecommendations(): Promise<TargetRecommend
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Fetch profile
   const { data: profile } = await supabase
     .from('user_profiles')
     .select('*')
@@ -433,7 +413,6 @@ export async function generateAndStoreRecommendations(): Promise<TargetRecommend
 
   if (!profile) return [];
 
-  // Fetch metrics with submetrics
   const { data: metrics } = await supabase
     .from('metrics')
     .select('*, submetrics(*)')
@@ -441,12 +420,10 @@ export async function generateAndStoreRecommendations(): Promise<TargetRecommend
 
   if (!metrics || metrics.length === 0) return [];
 
-  // Generate recommendations using the pure engine
   const computed = generateAllRecommendations(profile, metrics);
 
   if (computed.length === 0) return [];
 
-  // Expire old pending recs
   await supabase
     .from('target_recommendations')
     .update({ status: 'expired', updated_at: new Date().toISOString() })
@@ -464,14 +441,12 @@ export async function generateAndStoreRecommendations(): Promise<TargetRecommend
     (dismissed ?? []).map((d) => `${d.formula_id}:${d.submetric_id}`)
   );
 
-  // Filter out dismissed formulas
   const newRecs = computed.filter(
     (r) => !dismissedKeys.has(`${r.formula_id}:${r.submetric_id}`)
   );
 
   if (newRecs.length === 0) return [];
 
-  // Insert new recommendations
   const rows = newRecs.map((r) => ({
     user_id: user.id,
     submetric_id: r.submetric_id,
@@ -501,7 +476,6 @@ export async function getPersonalizedRecommendations(): Promise<TargetRecommenda
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Fetch pending recommendations
   const { data: recs } = await supabase
     .from('target_recommendations')
     .select('*')
@@ -511,7 +485,6 @@ export async function getPersonalizedRecommendations(): Promise<TargetRecommenda
 
   if (!recs || recs.length === 0) return [];
 
-  // Fetch submetrics with their parent metric for context
   const submetricIds = recs
     .map((r) => r.submetric_id)
     .filter((id): id is string => id !== null);
@@ -603,7 +576,6 @@ export async function acceptAllRecommendations(): Promise<void> {
 
   if (!recs || recs.length === 0) return;
 
-  // Update each submetric's target
   for (const rec of recs) {
     if (rec.submetric_id) {
       await supabase
@@ -613,7 +585,6 @@ export async function acceptAllRecommendations(): Promise<void> {
     }
   }
 
-  // Mark all as accepted
   await supabase
     .from('target_recommendations')
     .update({ status: 'accepted', updated_at: new Date().toISOString() })

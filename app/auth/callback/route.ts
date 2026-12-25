@@ -1,13 +1,4 @@
-/**
- * app/auth/callback/route.ts
- *
- * Server-side Route Handler for Supabase auth callbacks.
- *
- * Supabase PKCE flow (used by magic links and OAuth) redirects
- * the browser here with a `?code=` query parameter. This handler
- * exchanges that code for a session on the server, sets the auth
- * cookies, and redirects to the dashboard.
- */
+// Exchanges the ?code= from Supabase's PKCE flow (magic links, OAuth) for a session cookie.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -17,7 +8,6 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
 
   if (!code) {
-    // No code — redirect to login
     return NextResponse.redirect(new URL("/login", origin));
   }
 

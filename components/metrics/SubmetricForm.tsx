@@ -1,8 +1,3 @@
-/**
- * components/metrics/SubmetricForm.tsx
- *
- * Form to create a new submetric within a parent metric.
- */
 "use client";
 
 import { useState, useEffect, type FormEvent } from "react";
@@ -90,14 +85,12 @@ export default function SubmetricForm({
       <h2 className="text-xl font-bold text-foreground mb-4">Add Tracked Item</h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        {/* Name */}
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">Name</span>
           <input type="text" value={name} onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Gym Hours" required className={inputClasses} />
         </label>
 
-        {/* Unit Type */}
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">Type</span>
           <select value={unitType} onChange={(e) => setUnitType(e.target.value as UnitType)}
@@ -108,7 +101,6 @@ export default function SubmetricForm({
           </select>
         </label>
 
-        {/* Unit Label */}
         {unitType !== "boolean" && (
           <label className="flex flex-col gap-1">
             <span className="text-sm text-muted-foreground">Unit Label</span>
@@ -117,7 +109,6 @@ export default function SubmetricForm({
           </label>
         )}
 
-        {/* Target Value */}
         {unitType !== "boolean" && (
           <label className="flex flex-col gap-1">
             <span className="text-sm text-muted-foreground">Target per Period</span>
@@ -126,7 +117,6 @@ export default function SubmetricForm({
           </label>
         )}
 
-        {/* Tracking Period */}
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">Track by</span>
           <select value={trackingPeriod} onChange={(e) => setTrackingPeriod(e.target.value as TrackingPeriod)}
@@ -137,7 +127,6 @@ export default function SubmetricForm({
           </select>
         </label>
 
-        {/* Aggregation Type */}
         {unitType !== "boolean" && (
           <label className="flex flex-col gap-1">
             <span className="text-sm text-muted-foreground">How to combine entries</span>
@@ -155,7 +144,6 @@ export default function SubmetricForm({
           </label>
         )}
 
-        {/* Weight */}
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">Importance (0-100)</span>
           <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)}
@@ -167,7 +155,6 @@ export default function SubmetricForm({
 
         {error && <p className="text-red-400 text-sm">{error}</p>}
 
-        {/* Buttons */}
         <div className="flex gap-2 mt-4">
           <button type="button" onClick={onClose}
             className="flex-1 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:bg-foreground/5 cursor-pointer transition-all duration-200">

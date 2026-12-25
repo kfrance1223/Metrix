@@ -1,9 +1,3 @@
-/**
- * components/metrics/ProgressBar.tsx
- *
- * Horizontal progress bar with theme-aware track and colored fill.
- */
-
 interface ProgressBarProps {
   value: number; // 0.0 to 1.0
   color: string; // hex color for the fill

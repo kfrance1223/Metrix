@@ -1,9 +1,3 @@
-/**
- * components/layout/Sidebar.tsx
- *
- * Persistent left navigation for the dashboard route group.
- * Route links on top, signed-in user + logout pinned to the bottom.
- */
 "use client";
 
 import Link from "next/link";

@@ -1,10 +1,4 @@
-/**
- * lib/scoring.ts
- *
- * Pure utility functions for the hierarchical metric scoring pipeline.
- * No I/O or side effects — all functions are deterministic.
- * Called from Server Components to compute scores before rendering.
- */
+// Pure functions: no I/O.
 
 import type {
   UnitType,

@@ -1,8 +1,3 @@
-/**
- * components/metrics/MetricForm.tsx
- *
- * Modal form for creating a new metric (parent category).
- */
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -68,7 +63,6 @@ export default function MetricForm({
         required
       />
 
-      {/* Weight */}
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted-foreground">Importance (0-100)</span>
         <input
@@ -85,7 +79,6 @@ export default function MetricForm({
         </p>
       </label>
 
-      {/* Color palette */}
       <div>
         <label className="block text-sm text-muted-foreground mb-1">Color</label>
         <div className="flex gap-2">
@@ -107,7 +100,6 @@ export default function MetricForm({
 
       {error && <p className="text-red-400 text-sm">{error}</p>}
 
-      {/* Actions */}
       <div className="flex justify-end gap-2 pt-2">
         <Button variant="ghost" type="button" onClick={onClose}>
           Cancel

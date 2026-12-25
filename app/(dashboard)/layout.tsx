@@ -1,10 +1,4 @@
-/**
- * app/(dashboard)/layout.tsx
- *
- * Shared layout for authenticated dashboard routes: persistent left
- * sidebar + scrolling main column. Ambient aurora + grain layers are
- * rendered inside DashboardClient so they only appear on the "/" route.
- */
+// The aurora and grain layers live in DashboardClient so they only appear on "/".
 
 import BottomNav from "@/components/layout/BottomNav";
 import Sidebar from "@/components/layout/Sidebar";

@@ -1,10 +1,3 @@
-/**
- * components/onboarding/OnboardingClient.tsx
- *
- * Two-step onboarding:
- *   Step 1: Select/deselect template categories
- *   Step 2: Optional profile setup for personalized targets
- */
 "use client";
 
 import { useState, useTransition } from "react";
@@ -35,7 +28,6 @@ export default function OnboardingClient() {
     });
   };
 
-  // Determine which profile sections to show based on selected templates
   const selectedTemplates = ONBOARDING_TEMPLATES.filter((_, i) => selected.has(i));
   const selectedNames = selectedTemplates.map((t) => t.name.toLowerCase());
   const hasFitnessSelected = selectedNames.some((name) =>
@@ -55,7 +47,6 @@ export default function OnboardingClient() {
     startTransition(async () => {
       try {
         await createMetricsFromTemplates(templates);
-        // Move to profile step
         setStep("profile");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");

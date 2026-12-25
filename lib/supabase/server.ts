@@ -1,17 +1,4 @@
-/**
- * lib/supabase/server.ts
- *
- * Server-side Supabase client.
- *
- * Use this in:
- *   - Server Components  (data fetching in async pages / layouts)
- *   - Server Actions     (form submissions, mutations)
- *   - Route Handlers     (API routes)
- *
- * It reads cookies from the incoming request so the current user's
- * auth session is available on the server.  Never expose this client
- * to the browser.
- */
+// Server client, for Server Components, Server Actions and Route Handlers.
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";

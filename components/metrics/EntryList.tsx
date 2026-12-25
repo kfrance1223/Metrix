@@ -1,10 +1,3 @@
-/**
- * components/metrics/EntryList.tsx
- *
- * Scrollable history table for submetric entries, sorted newest-first.
- * Theme-aware.
- */
-
 import { formatDate } from "@/lib/utils";
 import { formatValue } from "@/lib/history";
 import DeleteEntryButton from "@/components/metrics/DeleteEntryButton";

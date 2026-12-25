@@ -13,16 +13,18 @@ MetriX is a personal life-metrics dashboard. Users define weighted **metric cate
 | Styling    | Tailwind CSS v4 + shadcn (radix-nova style) |
 | Database   | Supabase (Postgres + Auth + RLS)   |
 | Charts     | Recharts 3                         |
-| Auth       | Supabase magic-link email          |
+| Auth       | Supabase magic link or email + password |
 | Theme      | next-themes (dark/light toggle)    |
 | Icons      | lucide-react                       |
 
 ## Commands
 
 ```bash
-npm run dev      # Start dev server (localhost:3000)
-npm run build    # Production build
-npm run lint     # ESLint
+bun run dev        # Start dev server (localhost:3000)
+bun run build      # Production build
+bun run lint       # ESLint
+bunx tsc --noEmit  # Type check
+bun run gen:types  # Regenerate types/database.ts from the local database
 ```
 
 ## Architecture
@@ -39,7 +41,7 @@ metrics (category)  →  submetrics (tracked item)  →  submetric_entries (data
 - **user_profiles**: one row per user storing fitness context (DOB, sex, height, weight, activity level, goal), finance context (income, expenses, debt, employment), and preferences (unit system, currency). RLS by `user_id`.
 - **target_recommendations**: persisted personalized recommendations with accept/dismiss workflow. FK to `submetrics`, status lifecycle: `pending` → `accepted`/`dismissed`/`expired`. RLS by `user_id`.
 
-DB schema: `supabase/migrations/001_initial_schema.sql`, `supabase/migrations/002_user_profiles_and_recommendations.sql`
+DB schema: `supabase/migrations/`, applied in numeric order
 
 ### Scoring Pipeline (`lib/scoring.ts`)
 
@@ -66,13 +68,13 @@ Pure functions, run on the server for the metric detail page:
 
 Pure computation layer generating evidence-based target recommendations from user profile data. No external APIs — all formulas are peer-reviewed and computed locally.
 
-- **`constants.ts`** — All magic numbers: activity multipliers, calorie adjustments, protein ranges, sleep brackets, budget ratios, submetric name alias map
+- **`constants.ts`** — All magic numbers: activity multipliers, calorie adjustments, protein ranges, sleep brackets, budget ratios
 - **`fitness.ts`** — `computeBMR()` (Mifflin-St Jeor), `computeTDEE()`, `computeCalorieTarget()`, `computeProteinTarget()`, `computeStepTarget()`, `computeExerciseMinutesPerDay()`, `computeSleepTarget()` (NSF), `computeWaterTarget()`, `generateFitnessRecommendations(profile)`
 - **`finance.ts`** — `computeSavingsRate()` (50/30/20 rule), `computeEmergencyFundTarget()`, `computeInvestmentTarget()`, `generateFinanceRecommendations(profile)`
 - **`engine.ts`** — `generateAllRecommendations(profile, metrics)` orchestrates formula generation + keyword-based submetric matching
 - **`types.ts`** — Internal types (`FormulaResult`, `FitnessProfileInput`, `FinanceProfileInput`)
 
-Recommendations are scoped to Fitness and Finance categories. Matching uses a keyword alias map in `constants.ts` to connect user-created submetric names to formulas.
+Recommendations are scoped to Fitness and Finance categories. Each formula carries `match_keywords`, which `engine.ts` compares with user-created submetric names.
 
 ### Server vs Client Split
 
@@ -104,7 +106,7 @@ All mutations go through `'use server'` actions:
 - `createSubmetric`, `updateSubmetric`, `deleteSubmetric`
 - `createSubmetricEntry`, `deleteSubmetricEntry`
 - `createMetricsFromTemplates` (onboarding bulk create)
-- `getUserProfile`, `upsertUserProfile` (profile CRUD; upsert expires pending recs + triggers regeneration)
+- `getUserProfile`, `upsertUserProfile` (profile CRUD; upsert expires pending recs, then `ProfileFormClient` calls `generateAndStoreRecommendations`)
 - `generateAndStoreRecommendations` (runs engine, persists results, skips previously dismissed)
 - `getPersonalizedRecommendations` (fetches pending recs with submetric/metric context)
 - `acceptRecommendation`, `dismissRecommendation`, `acceptAllRecommendations` (recommendation workflow)
@@ -120,12 +122,11 @@ Each action authenticates via cookie, mutates via Supabase, then calls `revalida
 | `/metrics/:id`   | Metric detail          | Required |
 | `/profile`       | User profile + recs    | Required |
 | `/onboarding`    | New user setup         | Required |
-| `/simulate`      | Placeholder            | Required |
 | `/settings`      | Theme + account        | Required |
-| `/login`         | Magic-link login       | Public |
+| `/login`         | Magic link or password | Public |
 | `/auth/callback` | Supabase code exchange | Public |
 
-Route group `(dashboard)` shares a layout with `<Nav>` top bar. Auth guard is in `middleware.ts`.
+Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in `middleware.ts`.
 
 ### Supabase Clients
 
@@ -152,14 +153,13 @@ Custom primitives in `components/ui/` (Button, Input, Modal) — not full shadcn
 - All scoring/insights/recommendation functions are pure (no I/O) for testability
 - Entries are fetched in 30-day windows for charts, filtered to current period for scores
 - `revalidatePath()` after every mutation to bust Next.js cache
-- Types mirror DB schema — defined in `types/index.ts`
+- Types mirror DB schema — interfaces in `types/index.ts`, enums from the generated `types/database.ts`
 - Personalized recommendations coexist with progression-based recommendations on the dashboard, visually distinguished
 - Profile save expires all pending recommendations and triggers fresh generation
 - Dismissed recommendations are tracked by `formula_id + submetric_id` and won't re-suggest until profile changes
 
 ## Placeholders / Incomplete
 
-- `/simulate` page is a placeholder stub
 - No tests yet
-- No generated Supabase types (`supabase gen types` not wired up — using manual types)
-- Submetric RLS policy only has USING (no WITH CHECK for insert/update/delete)
+- Dashboard "Latest Reflection" is a placeholder — AI-generated daily summary planned post-V1
+- Dashboard "Filters" control is visual only

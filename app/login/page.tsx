@@ -1,9 +1,3 @@
-/**
- * app/login/page.tsx
- *
- * Authentication page — themed with MetriX branding.
- * Tabbed UI: Magic Link (passwordless) or Email & Password sign-in via Supabase.
- */
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -100,7 +94,6 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="w-full max-w-sm score-gradient rounded-2xl p-8">
-        {/* Branding */}
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold tracking-tight mb-1">
             <span className="text-accent">Metri</span>
@@ -111,7 +104,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Mode tabs */}
         <div className="flex rounded-xl bg-input p-1 mb-5">
           <button
             type="button"
@@ -165,7 +157,6 @@ export default function LoginPage() {
           </form>
         ) : (
           <>
-            {/* Sign In / Sign Up sub-tabs */}
             <div className="flex gap-4 mb-4">
               <button
                 type="button"

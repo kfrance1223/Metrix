@@ -1,10 +1,3 @@
-/**
- * lib/onboarding-templates.ts
- *
- * Static template definitions for the onboarding flow.
- * Each template represents a metric category with pre-configured submetrics.
- */
-
 import type { UnitType, TrackingPeriod, AggregationType } from '@/types';
 
 export interface SubmetricTemplate {

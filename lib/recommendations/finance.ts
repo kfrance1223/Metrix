@@ -1,9 +1,4 @@
-/**
- * lib/recommendations/finance.ts
- *
- * Pure functions computing finance-related target recommendations.
- * Based on 50/30/20 rule, emergency fund sizing, and age-based investment guidance.
- */
+// Pure functions: 50/30/20 rule, emergency fund sizing, investment rate.
 
 import type { FormulaResult, FinanceProfileInput } from './types';
 import {
@@ -14,7 +9,6 @@ import {
   DEFAULT_EMERGENCY_MONTHS,
   BASE_INVESTMENT_RATE,
 } from './constants';
-import { computeAge } from './fitness';
 
 /** Compute savings rate (% of income), adjusted for debt. */
 export function computeSavingsRate(

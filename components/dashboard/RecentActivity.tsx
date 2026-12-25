@@ -1,10 +1,5 @@
-/**
- * components/dashboard/RecentActivity.tsx
- *
- * Feed of the most recent entries across all submetrics.
- * Entries logged via the date picker are stored at midnight, so the feed
- * uses day-level labels (Today / Yesterday / date) rather than "2h ago".
- */
+// Date-picker entries are stored at midnight, so labels are day-level, not "2h ago".
+
 "use client";
 
 import type { ActivityFeedItem } from "@/types";
