@@ -21,7 +21,7 @@ import {
 } from "@/lib/insights";
 import DashboardClient from "@/components/metrics/DashboardClient";
 import { getPersonalizedRecommendations, getUserProfile } from "@/lib/actions";
-import type { MetricWithScore } from "@/types";
+import type { Metric, MetricWithScore, Submetric } from "@/types";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -47,9 +47,9 @@ export default async function DashboardPage() {
   const chartCutoffISO = getEntryWindowStart(timeZone).toISOString();
 
   const metricsWithScores: MetricWithScore[] = await Promise.all(
-    metrics.map(async (metric: any) => {
+    metrics.map(async (metric: Metric & { submetrics: Submetric[] }) => {
       const submetricsWithScores = await Promise.all(
-        (metric.submetrics || []).map(async (submetric: any) => {
+        metric.submetrics.map(async (submetric) => {
           const { data: allEntries, error: entriesError } = await supabase
             .from("submetric_entries")
             .select("*")

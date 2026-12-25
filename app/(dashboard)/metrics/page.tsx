@@ -8,7 +8,7 @@ import {
 import { getEntryWindowStart } from "@/lib/periods";
 import { getTimeZone } from "@/lib/server-time-zone";
 import MetricsPageClient from "@/components/metrics/MetricsPageClient";
-import type { MetricWithScore } from "@/types";
+import type { Metric, MetricWithScore, Submetric } from "@/types";
 
 export default async function MetricsPage() {
   const supabase = await createClient();
@@ -26,9 +26,9 @@ export default async function MetricsPage() {
   const chartCutoffISO = getEntryWindowStart(timeZone).toISOString();
 
   const metricsWithScores: MetricWithScore[] = await Promise.all(
-    metrics.map(async (metric: any) => {
+    metrics.map(async (metric: Metric & { submetrics: Submetric[] }) => {
       const submetricsWithScores = await Promise.all(
-        (metric.submetrics || []).map(async (submetric: any) => {
+        metric.submetrics.map(async (submetric) => {
           const { data: allEntries, error: entriesError } = await supabase
             .from("submetric_entries")
             .select("*")

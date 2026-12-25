@@ -19,7 +19,6 @@ Open issues as of 2026-12-25, most urgent first.
 
 ## P2: quality
 
-- [ ] **Fix the 9 lint errors.** Mostly `any` types, plus one each in the profile and settings pages. `bun run lint` fails until then.
 - [ ] **Add password reset.** Magic links cover it for now.
 - [ ] **Extend the tests.** They cover period, streak, history and scoring logic, but not server actions or the UI.
 - [ ] **Remove `@heroui-pro/react` if it isn't needed.** Nothing in `app`, `components` or `lib` imports it.

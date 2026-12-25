@@ -254,7 +254,8 @@ export async function deleteSubmetricEntry(id: string): Promise<void> {
 
   revalidatePath('/');
   revalidatePath('/metrics');
-  const metricId = (entry?.submetrics as any)?.metric_id;
+  // Untyped client: the joined row is typed as an array but arrives as an object.
+  const metricId = (entry?.submetrics as unknown as { metric_id: string } | undefined)?.metric_id;
   if (metricId) {
     revalidatePath(`/metrics/${metricId}`);
   }
@@ -510,7 +511,7 @@ export async function getPersonalizedRecommendations(): Promise<TargetRecommenda
 
   const subMap = new Map<string, { name: string; target_value: number; metric_name: string; metric_color: string }>();
   for (const sub of submetrics ?? []) {
-    const metric = sub.metrics as any;
+    const metric = sub.metrics as unknown as { name: string; color: string };
     subMap.set(sub.id, {
       name: sub.name,
       target_value: sub.target_value,

@@ -2,6 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import ProfileFormClient from "@/components/profile/ProfileFormClient";
 import { FITNESS_CATEGORY_ALIASES, FINANCE_CATEGORY_ALIASES } from "@/lib/recommendations/constants";
 
+function daysSince(iso: string): number {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+}
+
 export default async function ProfilePage() {
   const supabase = await createClient();
 
@@ -32,9 +36,7 @@ export default async function ProfilePage() {
     FINANCE_CATEGORY_ALIASES.some((alias) => name.includes(alias))
   );
 
-  const profileAge = profile?.updated_at
-    ? Math.floor((Date.now() - new Date(profile.updated_at).getTime()) / (1000 * 60 * 60 * 24))
-    : null;
+  const profileAge = profile?.updated_at ? daysSince(profile.updated_at) : null;
 
   return (
     <div className="mx-auto max-w-2xl">
