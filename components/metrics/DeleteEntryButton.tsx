@@ -9,6 +9,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { deleteSubmetricEntry } from "@/lib/actions";
 
 interface DeleteEntryButtonProps {
@@ -19,34 +20,38 @@ export default function DeleteEntryButton({ entryId }: DeleteEntryButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleDelete = () => {
+    setFailed(false);
     startTransition(async () => {
       try {
         await deleteSubmetricEntry(entryId);
         router.refresh();
       } catch (err) {
         console.error("Failed to delete entry:", err);
+        setFailed(true);
       }
     });
   };
 
   if (showConfirm) {
     return (
-      <div className="flex gap-1">
+      <div className="flex shrink-0 items-center gap-1">
+        {failed && <span role="alert" className="text-xs text-destructive">Couldn&apos;t delete</span>}
         <button
           onClick={handleDelete}
           disabled={isPending}
-          className="text-xs text-red-400 hover:text-red-300 disabled:opacity-50"
+          className="h-8 cursor-pointer rounded-md px-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
         >
-          Yes
+          {isPending ? "Deleting…" : "Delete"}
         </button>
         <button
           onClick={() => setShowConfirm(false)}
           disabled={isPending}
-          className="text-xs text-gray-500 hover:text-gray-400"
+          className="h-8 cursor-pointer rounded-md px-2 text-xs text-muted-foreground hover:bg-foreground/5"
         >
-          No
+          Cancel
         </button>
       </div>
     );
@@ -56,10 +61,10 @@ export default function DeleteEntryButton({ entryId }: DeleteEntryButtonProps) {
     <button
       onClick={() => setShowConfirm(true)}
       disabled={isPending}
-      className="text-gray-600 hover:text-red-400 transition-colors disabled:opacity-50"
+      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
       aria-label="Delete entry"
     >
-      ✕
+      <X size={14} aria-hidden />
     </button>
   );
 }

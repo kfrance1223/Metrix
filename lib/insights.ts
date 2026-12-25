@@ -62,7 +62,7 @@ export function getPeriodBoundaries(
   return windows;
 }
 
-function getPeriodForDate(period: TrackingPeriod, date: Date): PeriodWindow {
+export function getPeriodForDate(period: TrackingPeriod, date: Date): PeriodWindow {
   const d = new Date(date);
 
   if (period === "daily") {

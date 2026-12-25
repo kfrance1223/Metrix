@@ -55,6 +55,13 @@ Pure functions operating on 30-day entry window:
 - `generateDashboardInsights()` — top 5 insights (strength, decline, streak, attention, perfect)
 - `generateProgressionRecommendations()` — suggest raising/lowering targets based on recent performance
 
+### Chart History (`lib/history.ts`)
+
+Pure functions, run on the server for the metric detail page:
+- `computeScoreHistory()` — daily 0–100 score; null (a gap) when under half the weight was logged
+- `computeDailyValues()` — one submetric's daily values
+- `computeTrend()` — score change vs the same point in the previous period
+
 ### Personalized Recommendations (`lib/recommendations/`)
 
 Pure computation layer generating evidence-based target recommendations from user profile data. No external APIs — all formulas are peer-reviewed and computed locally.
@@ -79,8 +86,10 @@ Recommendations are scoped to Fitness and Finance categories. Matching uses a ke
 **Client Components** (`"use client"`):
 - `components/metrics/DashboardClient.tsx` — Dashboard interactivity
 - `components/metrics/MetricsPageClient.tsx` — Accordion CRUD for metrics/submetrics
-- `components/metrics/MetricChart.tsx` — Recharts line chart (7d/30d/90d)
-- `components/metrics/EntryForm.tsx` — Log entries
+- `components/metrics/MetricDetailClient.tsx` — Metric detail layout; one 7/30/90-day range drives every chart
+- `components/metrics/DetailedMetricCard.tsx` — Metric score over time
+- `components/metrics/MetricChart.tsx` — One submetric's daily values in its own unit
+- `components/metrics/LogEntryButton.tsx` — Opens `EntryForm` in a HeroUI modal
 - `components/metrics/MetricForm.tsx` — Create/edit metric modal
 - `components/metrics/PersonalizedRecommendationsPanel.tsx` — Profile-based recommendation cards with accept/dismiss
 - `components/onboarding/OnboardingClient.tsx` — Two-step flow: template selection + optional profile setup

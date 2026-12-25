@@ -1,9 +1,3 @@
-/**
- * components/metrics/EntryForm.tsx
- *
- * Form to log a new data point for a submetric on the metric detail page.
- * Theme-aware.
- */
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -14,19 +8,32 @@ import type { Submetric } from "@/types";
 
 interface EntryFormProps {
   submetrics: Submetric[];
-  onSubmit: () => void;
+  defaultSubmetricId?: string;
+  onLogged?: () => void;
 }
 
 function todayISO(): string {
-  return new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** Today is stamped with the current time; other days use local noon so they keep their date. */
+function toRecordedAt(date: string): string {
+  return (date === todayISO() ? new Date() : new Date(`${date}T12:00:00`)).toISOString();
 }
 
 const selectClasses =
   "bg-input border border-input-border rounded-xl px-3 py-2 text-foreground focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all duration-200";
 
-export default function EntryForm({ submetrics, onSubmit }: EntryFormProps) {
+export default function EntryForm({
+  submetrics,
+  defaultSubmetricId,
+  onLogged,
+}: EntryFormProps) {
   const [selectedSubmetricId, setSelectedSubmetricId] = useState(
-    submetrics.length > 0 ? submetrics[0].id : ""
+    defaultSubmetricId ?? submetrics[0]?.id ?? ""
   );
   const [value, setValue] = useState("");
   const [date, setDate] = useState(todayISO());
@@ -48,13 +55,13 @@ export default function EntryForm({ submetrics, onSubmit }: EntryFormProps) {
       await createSubmetricEntry({
         submetric_id: selectedSubmetricId,
         value: finalValue,
-        recorded_at: new Date(date).toISOString(),
+        recorded_at: toRecordedAt(date),
         note: note || undefined,
       });
       setValue("");
       setDate(todayISO());
       setNote("");
-      onSubmit();
+      onLogged?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create entry");
     } finally {
@@ -71,9 +78,7 @@ export default function EntryForm({ submetrics, onSubmit }: EntryFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card-gradient rounded-2xl p-5 flex flex-col gap-3">
-      <h3 className="text-sm font-semibold text-foreground/80">Log Entry</h3>
-
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted-foreground">Item</span>
         <select value={selectedSubmetricId}
@@ -90,24 +95,24 @@ export default function EntryForm({ submetrics, onSubmit }: EntryFormProps) {
           <input type="checkbox" checked={isBooleanChecked}
             onChange={(e) => setValue(e.target.checked ? "1" : "0")}
             className="w-4 h-4 rounded bg-input border border-input-border text-accent focus:outline-none focus:ring-1 focus:ring-accent/20" />
-          <span className="text-sm text-muted-foreground">Done today?</span>
+          <span className="text-sm text-muted-foreground">Done</span>
         </label>
       ) : (
-        <div className="flex gap-3 items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input label={`Value${selectedSubmetric?.unit_label ? ` (${selectedSubmetric.unit_label})` : ""}`}
             type="number" step="any" value={value} onChange={(e) => setValue(e.target.value)} required />
-          <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <Input label="Date" type="date" max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </div>
       )}
 
       {isBoolean && (
-        <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+        <Input label="Date" type="date" max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} required />
       )}
 
       <Input label="Note (optional)" placeholder="e.g., morning session"
         value={note} onChange={(e) => setNote(e.target.value)} />
 
-      {error && <p className="text-red-400 text-sm">{error}</p>}
+      {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
 
       <Button variant="primary" type="submit" className="self-end"
         disabled={loading || (isBoolean ? false : !value)}>

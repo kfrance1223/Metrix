@@ -6,47 +6,56 @@
  */
 
 import { formatDate } from "@/lib/utils";
+import { formatValue } from "@/lib/history";
 import DeleteEntryButton from "@/components/metrics/DeleteEntryButton";
-import type { SubmetricEntry } from "@/types";
+import type { SubmetricEntry, SubmetricWithScore } from "@/types";
+
+const VISIBLE_COUNT = 5;
 
 interface EntryListProps {
-  entries: SubmetricEntry[];
+  submetric: SubmetricWithScore;
 }
 
-export default function EntryList({ entries }: EntryListProps) {
-  if (entries.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm py-4">No entries logged yet.</p>
-    );
-  }
-
-  const sorted = [...entries].sort(
+export default function EntryList({ submetric }: EntryListProps) {
+  const sorted = [...submetric.entries].sort(
     (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime()
   );
 
+  if (sorted.length === 0) {
+    return <p className="py-2 text-sm text-muted-foreground">No entries logged yet.</p>;
+  }
+
+  const older = sorted.slice(VISIBLE_COUNT);
+
+  const renderRows = (entries: SubmetricEntry[]) => (
+    <ul className="divide-y divide-card-border">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex min-h-11 items-center gap-3 text-sm">
+          <span className="w-14 shrink-0 text-muted-foreground">{formatDate(entry.recorded_at)}</span>
+          <span className="shrink-0 font-medium tabular-nums text-foreground">
+            {formatValue(entry.value, submetric.unit_type, submetric.unit_label)}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-muted-foreground" title={entry.note ?? undefined}>
+            {entry.note}
+          </span>
+          <DeleteEntryButton entryId={entry.id} />
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="card-gradient rounded-2xl overflow-hidden">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-card-border text-muted-foreground text-left">
-            <th className="px-4 py-3">Date</th>
-            <th className="px-4 py-3">Value</th>
-            <th className="px-4 py-3">Note</th>
-            <th className="px-4 py-3 w-12" />
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((entry) => (
-            <tr key={entry.id}
-              className="border-b border-card-border/50 last:border-0 hover:bg-foreground/[0.02] transition-colors">
-              <td className="px-4 py-2.5 text-foreground/80">{formatDate(entry.recorded_at)}</td>
-              <td className="px-4 py-2.5 font-medium text-foreground">{entry.value}</td>
-              <td className="px-4 py-2.5 text-muted-foreground">{entry.note ?? "\u2014"}</td>
-              <td className="px-4 py-2.5"><DeleteEntryButton entryId={entry.id} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      {renderRows(sorted.slice(0, VISIBLE_COUNT))}
+      {older.length > 0 && (
+        <details className="group border-t border-card-border">
+          <summary className="cursor-pointer py-3 text-sm font-medium text-foreground hover:underline">
+            <span className="group-open:hidden">Show {older.length} older</span>
+            <span className="hidden group-open:inline">Hide older</span>
+          </summary>
+          {renderRows(older)}
+        </details>
+      )}
+    </>
   );
 }

@@ -16,7 +16,7 @@ export default function Input({ label, className = "", ...props }: InputProps) {
       <span className="text-sm text-muted-foreground">{label}</span>
       <input
         {...props}
-        className={`bg-input border border-input-border rounded-xl px-3 py-2
+        className={`w-full min-w-0 bg-input border border-input-border rounded-xl px-3 py-2
           text-foreground placeholder-muted-foreground/50
           focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20
           transition-all duration-200 ${className}`}

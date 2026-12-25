@@ -1,11 +1,6 @@
-/**
- * app/(dashboard)/metrics/[id]/page.tsx
- *
- * Metric detail page — shows a parent metric with all its submetrics,
- * including the trend overview card, per-submetric charts, and entry logging.
- */
-
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   getPeriodStart,
@@ -14,11 +9,11 @@ import {
   computeMetricScore,
 } from "@/lib/scoring";
 import { computeSubmetricStreak } from "@/lib/insights";
-import DetailedMetricCard from "@/components/metrics/DetailedMetricCard";
-import MetricChart from "@/components/metrics/MetricChart";
-import EntryForm from "@/components/metrics/EntryForm";
+import { computeDailyValues, computeScoreHistory, computeTrend } from "@/lib/history";
+import LogEntryButton from "@/components/metrics/LogEntryButton";
+import MetricDetailClient from "@/components/metrics/MetricDetailClient";
 import EntryList from "@/components/metrics/EntryList";
-import type { MetricWithScore, SubmetricWithScore } from "@/types";
+import type { MetricWithScore, Submetric, SubmetricEntry, SubmetricWithScore } from "@/types";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -38,9 +33,13 @@ export default async function MetricDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const submetricIds = (metric.submetrics || []).map((s: any) => s.id);
+  const submetrics: Submetric[] = [...(metric.submetrics || [])].sort(
+    (a, b) => a.sort_order - b.sort_order
+  );
+  const submetricIds = submetrics.map((s) => s.id);
 
-  let allEntries: any[] = [];
+  let allEntries: SubmetricEntry[] = [];
+  let entriesFailed = false;
   if (submetricIds.length > 0) {
     const { data, error: entriesError } = await supabase
       .from("submetric_entries")
@@ -50,13 +49,14 @@ export default async function MetricDetailPage({ params }: PageProps) {
 
     if (entriesError) {
       console.error("Failed to fetch entries:", entriesError);
+      entriesFailed = true;
     } else {
       allEntries = data || [];
     }
   }
 
-  const submetricsWithData: SubmetricWithScore[] = (metric.submetrics || []).map(
-    (submetric: any) => {
+  const submetricsWithData: SubmetricWithScore[] = submetrics.map(
+    (submetric) => {
       const submetricEntries = allEntries.filter((e) => e.submetric_id === submetric.id);
       const periodStart = getPeriodStart(submetric.tracking_period);
       const currentPeriodEntries = submetricEntries.filter(
@@ -83,53 +83,49 @@ export default async function MetricDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2" style={{ color: metric.color }}>
-          {metric.name}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {submetricsWithData.length} tracked item{submetricsWithData.length !== 1 ? "s" : ""}
+    <div className="mx-auto max-w-5xl">
+      <header className="mb-6">
+        <Link
+          href="/metrics"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft size={14} aria-hidden />
+          Metrics
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="flex min-w-0 items-center gap-3 text-2xl font-semibold text-foreground">
+            <span
+              aria-hidden
+              className="size-3 shrink-0 rounded-full"
+              style={{ backgroundColor: metric.color }}
+            />
+            <span className="truncate">{metric.name}</span>
+          </h1>
+          {submetricsWithData.length > 0 && <LogEntryButton submetrics={submetricsWithData} />}
+        </div>
+      </header>
+
+      {entriesFailed ? (
+        <p role="alert" className="rounded-2xl border border-card-border bg-card p-8 text-center text-foreground">
+          Your entries couldn&apos;t be loaded. Refresh the page to try again.
         </p>
-      </div>
-
-      {submetricsWithData.length > 0 && (
-        <div className="mb-10">
-          <DetailedMetricCard metric={metricWithScore} />
-        </div>
-      )}
-
-      {submetricsWithData.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {submetricsWithData.map((submetric) => (
-            <div key={submetric.id} className="flex flex-col gap-4">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-lg font-semibold text-foreground">{submetric.name}</h2>
-                <span className="text-sm text-muted-foreground">
-                  {submetric.unit_label && `(${submetric.unit_label})`}
-                </span>
-                <span className="ml-auto text-2xl font-bold text-accent text-glow">
-                  {Math.round(submetric.score * 100)}%
-                </span>
-              </div>
-              <MetricChart entries={submetric.entries} color={metric.color} />
-              <div>
-                <h3 className="text-sm font-semibold text-muted-foreground mb-2">History</h3>
-                <EntryList entries={submetric.entries} />
-              </div>
-            </div>
-          ))}
-        </div>
+      ) : submetricsWithData.length > 0 ? (
+        <MetricDetailClient
+          metric={metricWithScore}
+          scoreHistory={computeScoreHistory(submetricsWithData)}
+          items={submetricsWithData.map((submetric) => ({
+            submetric,
+            points: computeDailyValues(submetric),
+            trend: computeTrend(submetric),
+            history: <EntryList submetric={submetric} />,
+          }))}
+        />
       ) : (
-        <div className="card-gradient rounded-2xl p-8 text-center">
-          <p className="text-muted-foreground">No items tracked yet in this category.</p>
-        </div>
-      )}
-
-      {submetricsWithData.length > 0 && (
-        <div className="mt-8 border-t border-card-border pt-8">
-          <h2 className="text-lg font-semibold text-foreground mb-4">Log New Entry</h2>
-          <EntryForm submetrics={submetricsWithData} onSubmit={() => {}} />
+        <div className="rounded-2xl border border-card-border bg-card p-8 text-center">
+          <p className="text-foreground">No items tracked yet</p>
+          <Link href="/metrics" className="mt-2 inline-block text-sm font-medium text-accent hover:underline">
+            Add an item on the Metrics page
+          </Link>
         </div>
       )}
     </div>

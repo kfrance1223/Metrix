@@ -11,12 +11,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, BarChart3, User, Settings, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-const NAV_LINKS = [
+export const NAV_LINKS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/metrics", label: "Metrics", icon: BarChart3 },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+
+export function isActiveLink(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
 
 interface SidebarProps {
   email: string | null;
@@ -33,7 +37,7 @@ export default function Sidebar({ email }: SidebarProps) {
   };
 
   return (
-    <aside className="sticky top-0 z-30 h-screen w-60 shrink-0 flex flex-col bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border">
+    <aside className="sticky top-0 z-30 h-screen w-60 shrink-0 hidden lg:flex flex-col bg-sidebar/80 backdrop-blur-xl border-r border-sidebar-border">
       <div className="px-6 pt-7 pb-8">
         <Link href="/" className="font-display text-2xl font-semibold text-sidebar-foreground">
           Metri<span className="text-accent">X</span>
@@ -42,12 +46,12 @@ export default function Sidebar({ email }: SidebarProps) {
 
       <nav className="flex-1 flex flex-col gap-1 px-3">
         {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-          const isActive =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const isActive = isActiveLink(pathname, href);
           return (
             <Link
               key={href}
               href={href}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-200
                 ${
                   isActive
