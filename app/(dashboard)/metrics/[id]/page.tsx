@@ -31,8 +31,12 @@ export default async function MetricDetailPage({ params }: PageProps) {
     .eq("id", id)
     .single();
 
-  if (metricError || !metric) {
+  // No matching row, or an id that isn't a UUID. Anything else is a real failure.
+  if (metricError?.code === "PGRST116" || metricError?.code === "22P02") {
     notFound();
+  }
+  if (metricError) {
+    throw new Error(`Failed to fetch metric: ${metricError.message}`);
   }
 
   const submetrics: Submetric[] = [...(metric.submetrics || [])].sort(
@@ -41,7 +45,6 @@ export default async function MetricDetailPage({ params }: PageProps) {
   const submetricIds = submetrics.map((s) => s.id);
 
   let allEntries: SubmetricEntry[] = [];
-  let entriesFailed = false;
   if (submetricIds.length > 0) {
     const { data, error: entriesError } = await supabase
       .from("submetric_entries")
@@ -50,11 +53,9 @@ export default async function MetricDetailPage({ params }: PageProps) {
       .order("recorded_at", { ascending: false });
 
     if (entriesError) {
-      console.error("Failed to fetch entries:", entriesError);
-      entriesFailed = true;
-    } else {
-      allEntries = data || [];
+      throw new Error(`Failed to fetch entries: ${entriesError.message}`);
     }
+    allEntries = data;
   }
 
   const submetricsWithData: SubmetricWithScore[] = submetrics.map(
@@ -108,11 +109,7 @@ export default async function MetricDetailPage({ params }: PageProps) {
         </div>
       </header>
 
-      {entriesFailed ? (
-        <p role="alert" className="rounded-2xl border border-card-border bg-card p-8 text-center text-foreground">
-          Your entries couldn&apos;t be loaded. Refresh the page to try again.
-        </p>
-      ) : submetricsWithData.length > 0 ? (
+      {submetricsWithData.length > 0 ? (
         <MetricDetailClient
           metric={metricWithScore}
           scoreHistory={computeScoreHistory(submetricsWithData, timeZone)}

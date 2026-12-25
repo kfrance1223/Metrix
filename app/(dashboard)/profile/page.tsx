@@ -9,11 +9,16 @@ export default async function ProfilePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("user_profiles")
     .select("*")
     .eq("user_id", user!.id)
     .single();
+
+  // No row yet is normal. Otherwise stop, so a blank form can't overwrite a saved profile.
+  if (profileError && profileError.code !== "PGRST116") {
+    throw new Error(`Failed to fetch profile: ${profileError.message}`);
+  }
 
   const { data: metrics } = await supabase
     .from("metrics")

@@ -140,6 +140,10 @@ Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in
 
 `@/*` maps to project root (tsconfig paths).
 
+### Loading and Errors
+
+`loading.tsx` skeletons and `error.tsx` boundaries share `components/feedback/`. Pages throw when a fetch fails, so the error screen shows instead of empty data or 0% scores.
+
 ### Theme
 
 Amber/gold palette. CSS custom properties in `app/globals.css` with light and dark variants. Custom classes: `card-gradient`, `accent`, `pine`.

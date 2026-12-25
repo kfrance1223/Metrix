@@ -18,13 +18,8 @@ export default async function MetricsPage() {
     .select("*, submetrics(*)")
     .order("sort_order");
 
-  if (metricsError || !metrics) {
-    console.error("Failed to fetch metrics:", metricsError);
-    return (
-      <p role="alert" className="rounded-2xl border border-card-border bg-card p-8 text-center text-foreground">
-        Your metrics couldn&apos;t be loaded. Refresh the page to try again.
-      </p>
-    );
+  if (metricsError) {
+    throw new Error(`Failed to fetch metrics: ${metricsError.message}`);
   }
 
   const timeZone = await getTimeZone();
@@ -34,12 +29,16 @@ export default async function MetricsPage() {
     metrics.map(async (metric: any) => {
       const submetricsWithScores = await Promise.all(
         (metric.submetrics || []).map(async (submetric: any) => {
-          const { data: allEntries } = await supabase
+          const { data: allEntries, error: entriesError } = await supabase
             .from("submetric_entries")
             .select("*")
             .eq("submetric_id", submetric.id)
             .gte("recorded_at", chartCutoffISO)
             .order("recorded_at");
+
+          if (entriesError) {
+            throw new Error(`Failed to fetch entries: ${entriesError.message}`);
+          }
 
           const periodEntries = filterCurrentPeriod(
             allEntries || [],
