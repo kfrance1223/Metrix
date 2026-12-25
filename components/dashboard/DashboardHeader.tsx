@@ -4,7 +4,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
 import { Plus } from "lucide-react";
 import Modal from "@/components/ui/Modal";
@@ -23,7 +22,6 @@ function greetingFor(hour: number): string {
 }
 
 export default function DashboardHeader({ name, timeZone }: DashboardHeaderProps) {
-  const router = useRouter();
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const now = new Date();
@@ -60,7 +58,6 @@ export default function DashboardHeader({ name, timeZone }: DashboardHeaderProps
           onClose={() => setIsFormOpen(false)}
           onSubmit={() => {
             setIsFormOpen(false);
-            router.refresh();
           }}
         />
       </Modal>

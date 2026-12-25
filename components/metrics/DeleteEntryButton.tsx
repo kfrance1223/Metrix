@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { deleteSubmetricEntry } from "@/lib/actions";
 
@@ -10,7 +9,6 @@ interface DeleteEntryButtonProps {
 }
 
 export default function DeleteEntryButton({ entryId }: DeleteEntryButtonProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showConfirm, setShowConfirm] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -20,7 +18,6 @@ export default function DeleteEntryButton({ entryId }: DeleteEntryButtonProps) {
     startTransition(async () => {
       try {
         await deleteSubmetricEntry(entryId);
-        router.refresh();
       } catch (err) {
         console.error("Failed to delete entry:", err);
         setFailed(true);

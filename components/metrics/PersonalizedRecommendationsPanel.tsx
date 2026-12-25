@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatValue } from "@/lib/history";
@@ -24,7 +23,6 @@ export default function PersonalizedRecommendationsPanel({
   hasProfile,
 }: PersonalizedRecommendationsPanelProps) {
   const currency = useCurrency();
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [expanded, setExpanded] = useState(true);
   const [recs, setRecs] = useState(initialRecs);
@@ -71,7 +69,6 @@ export default function PersonalizedRecommendationsPanel({
       try {
         await acceptRecommendation(id);
         setRecs((prev) => prev.filter((r) => r.id !== id));
-        router.refresh();
       } catch (err) {
         console.error("Failed to accept recommendation:", err);
       } finally {
@@ -90,7 +87,6 @@ export default function PersonalizedRecommendationsPanel({
       try {
         await dismissRecommendation(id);
         setRecs((prev) => prev.filter((r) => r.id !== id));
-        router.refresh();
       } catch (err) {
         console.error("Failed to dismiss recommendation:", err);
       } finally {
@@ -108,7 +104,6 @@ export default function PersonalizedRecommendationsPanel({
       try {
         await acceptAllRecommendations();
         setRecs([]);
-        router.refresh();
       } catch (err) {
         console.error("Failed to accept all recommendations:", err);
       }

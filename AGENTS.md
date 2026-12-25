@@ -168,7 +168,7 @@ Primitives in `components/ui/` (Button, Input, Select, and HeroUI-based Modal, C
 - Score computation happens server-side in page components, passed as props to client components
 - All scoring/insights/recommendation functions are pure (no I/O) for testability
 - Entries are fetched in 30-day windows for charts, filtered to current period for scores
-- `revalidatePath()` after every mutation to bust Next.js cache
+- `revalidatePath()` after every mutation to bust Next.js cache. It re-renders the current page too, so don't also call `router.refresh()`
 - Types mirror DB schema — interfaces in `types/index.ts`, enums from the generated `types/database.ts`
 - Personalized recommendations coexist with progression-based recommendations on the dashboard, visually distinguished
 - Profile save expires all pending recommendations and triggers fresh generation

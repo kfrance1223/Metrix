@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { upsertUserProfile, generateAndStoreRecommendations } from "@/lib/actions";
 import { HeightInput, WeightInput } from "@/components/profile/MeasurementInputs";
 import Button from "@/components/ui/Button";
@@ -70,7 +69,6 @@ export default function ProfileFormClient({
   compact = false,
   onComplete,
 }: ProfileFormClientProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -137,7 +135,6 @@ export default function ProfileFormClient({
           onComplete();
         } else {
           setSuccess(true);
-          router.refresh();
         }
       } catch (err) {
         console.error(err);
