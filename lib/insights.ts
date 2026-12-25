@@ -5,6 +5,7 @@
  * No I/O — all computation derives from the 30-day entry window already fetched.
  */
 
+import { getPeriodForDate, type PeriodWindow } from "./periods";
 import { aggregateEntries, normalizeValue } from "./scoring";
 import type {
   TrackingPeriod,
@@ -19,17 +20,13 @@ import type {
 
 // ── Period boundaries ────────────────────────────────────────────────
 
-interface PeriodWindow {
-  start: Date;
-  end: Date;
-}
-
 /**
  * Returns period windows covering the entry date range, newest first.
  */
 export function getPeriodBoundaries(
   period: TrackingPeriod,
   entries: SubmetricEntry[],
+  timeZone: string,
   referenceDate?: Date
 ): PeriodWindow[] {
   if (entries.length === 0) return [];
@@ -50,7 +47,7 @@ export function getPeriodBoundaries(
   let cursor = new Date(ref);
 
   for (let safety = 0; safety < 365; safety++) {
-    const { start, end } = getPeriodForDate(period, cursor);
+    const { start, end } = getPeriodForDate(period, cursor, timeZone);
     windows.push({ start, end });
 
     if (start <= earliest) break;
@@ -62,37 +59,12 @@ export function getPeriodBoundaries(
   return windows;
 }
 
-function getPeriodForDate(period: TrackingPeriod, date: Date): PeriodWindow {
-  const d = new Date(date);
-
-  if (period === "daily") {
-    const start = new Date(d);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-    return { start, end };
-  }
-
-  if (period === "weekly") {
-    const start = new Date(d);
-    start.setDate(start.getDate() - start.getDay()); // Sunday
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
-    return { start, end };
-  }
-
-  // monthly
-  const start = new Date(d.getFullYear(), d.getMonth(), 1);
-  const end = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-  return { start, end };
-}
-
 // ── Streaks ──────────────────────────────────────────────────────────
 
 export function computeSubmetricStreak(
   submetric: SubmetricWithScore,
   entries: SubmetricEntry[],
+  timeZone: string,
   referenceDate?: Date
 ): SubmetricStreak {
   const result: SubmetricStreak = {
@@ -105,6 +77,7 @@ export function computeSubmetricStreak(
   const windows = getPeriodBoundaries(
     submetric.tracking_period,
     entries,
+    timeZone,
     referenceDate
   );
   if (windows.length === 0) return result;
@@ -172,11 +145,13 @@ export function computeSubmetricStreak(
 export function computePreviousPeriodScore(
   submetric: SubmetricWithScore,
   entries: SubmetricEntry[],
+  timeZone: string,
   referenceDate?: Date
 ): number {
   const windows = getPeriodBoundaries(
     submetric.tracking_period,
     entries,
+    timeZone,
     referenceDate
   );
   // windows[0] = current, windows[1] = previous
@@ -212,6 +187,7 @@ export function countTodayHits(
  */
 export function computeDailyStreak(
   metrics: MetricWithScore[],
+  timeZone: string,
   referenceDate?: Date
 ): number {
   const dailySubs = metrics
@@ -219,29 +195,28 @@ export function computeDailyStreak(
     .filter((s) => s.tracking_period === "daily");
   if (dailySubs.length === 0) return 0;
 
-  function metOn(sub: SubmetricWithScore, dayStart: Date): boolean {
-    const dayEnd = new Date(dayStart);
-    dayEnd.setDate(dayEnd.getDate() + 1);
+  function metOn(sub: SubmetricWithScore, day: PeriodWindow): boolean {
     const dayEntries = sub.entries.filter((e) => {
       const d = new Date(e.recorded_at);
-      return d >= dayStart && d < dayEnd;
+      return d >= day.start && d < day.end;
     });
     if (dayEntries.length === 0) return false;
     const aggregated = aggregateEntries(dayEntries, sub.aggregation_type);
     return normalizeValue(aggregated, sub.target_value, sub.unit_type) >= 1.0;
   }
 
-  const cursor = referenceDate ? new Date(referenceDate) : new Date();
-  cursor.setHours(0, 0, 0, 0);
+  const previousDay = (day: PeriodWindow) =>
+    getPeriodForDate("daily", new Date(day.start.getTime() - 1), timeZone);
+  let day = getPeriodForDate("daily", referenceDate ?? new Date(), timeZone);
 
   let streak = 0;
-  if (dailySubs.every((s) => metOn(s, cursor))) streak = 1;
-  cursor.setDate(cursor.getDate() - 1);
+  if (dailySubs.every((s) => metOn(s, day))) streak = 1;
+  day = previousDay(day);
 
   for (let safety = 0; safety < 365; safety++) {
-    if (!dailySubs.every((s) => metOn(s, cursor))) break;
+    if (!dailySubs.every((s) => metOn(s, day))) break;
     streak++;
-    cursor.setDate(cursor.getDate() - 1);
+    day = previousDay(day);
   }
 
   return streak;
@@ -277,6 +252,7 @@ export function getRecentActivityFeed(
 
 export function generateDashboardInsights(
   metrics: MetricWithScore[],
+  timeZone: string,
   referenceDate?: Date
 ): DashboardInsight[] {
   if (metrics.length === 0) return [];
@@ -317,7 +293,7 @@ export function generateDashboardInsights(
     let weightSum = 0;
 
     for (const sub of m.submetrics) {
-      const prevScore = computePreviousPeriodScore(sub, sub.entries, referenceDate);
+      const prevScore = computePreviousPeriodScore(sub, sub.entries, timeZone, referenceDate);
       currentTotal += sub.score * sub.weight;
       prevTotal += prevScore * sub.weight;
       weightSum += sub.weight;
@@ -330,9 +306,9 @@ export function generateDashboardInsights(
 
     if (delta <= -0.15) {
       const worstSub = m.submetrics.reduce((worst, s) => {
-        const ps = computePreviousPeriodScore(s, s.entries, referenceDate);
+        const ps = computePreviousPeriodScore(s, s.entries, timeZone, referenceDate);
         const d = s.score - ps;
-        const wd = worst.score - computePreviousPeriodScore(worst, worst.entries, referenceDate);
+        const wd = worst.score - computePreviousPeriodScore(worst, worst.entries, timeZone, referenceDate);
         return d < wd ? s : worst;
       });
       candidates.push({
@@ -388,6 +364,7 @@ export function generateDashboardInsights(
 
 export function generateProgressionRecommendations(
   metrics: MetricWithScore[],
+  timeZone: string,
   referenceDate?: Date
 ): ProgressionRecommendation[] {
   const recs: ProgressionRecommendation[] = [];
@@ -397,6 +374,7 @@ export function generateProgressionRecommendations(
       const windows = getPeriodBoundaries(
         sub.tracking_period,
         sub.entries,
+        timeZone,
         referenceDate
       );
 

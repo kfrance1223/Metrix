@@ -8,11 +8,13 @@
 
 import { createClient } from "@/lib/supabase/server";
 import {
-  getPeriodStart,
+  filterCurrentPeriod,
   aggregateEntries,
   computeSubmetricScore,
   computeMetricScore,
 } from "@/lib/scoring";
+import { getEntryWindowStart } from "@/lib/periods";
+import { getTimeZone } from "@/lib/server-time-zone";
 import MetricsPageClient from "@/components/metrics/MetricsPageClient";
 import type { MetricWithScore } from "@/types";
 
@@ -30,9 +32,8 @@ export default async function MetricsPage() {
   }
 
   // Compute scores for each metric (same pattern as dashboard)
-  const chartCutoff = new Date();
-  chartCutoff.setDate(chartCutoff.getDate() - 30);
-  const chartCutoffISO = chartCutoff.toISOString();
+  const timeZone = await getTimeZone();
+  const chartCutoffISO = getEntryWindowStart(timeZone).toISOString();
 
   const metricsWithScores: MetricWithScore[] = await Promise.all(
     metrics.map(async (metric: any) => {
@@ -45,9 +46,10 @@ export default async function MetricsPage() {
             .gte("recorded_at", chartCutoffISO)
             .order("recorded_at");
 
-          const periodStart = getPeriodStart(submetric.tracking_period);
-          const periodEntries = (allEntries || []).filter(
-            (e: any) => e.recorded_at >= periodStart
+          const periodEntries = filterCurrentPeriod(
+            allEntries || [],
+            submetric.tracking_period,
+            timeZone
           );
 
           const currentPeriodValue = aggregateEntries(

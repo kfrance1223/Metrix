@@ -18,7 +18,15 @@ interface EntryFormProps {
 }
 
 function todayISO(): string {
-  return new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** Today is stamped with the current time; other days use local noon so they keep their date. */
+function toRecordedAt(date: string): string {
+  return (date === todayISO() ? new Date() : new Date(`${date}T12:00:00`)).toISOString();
 }
 
 const selectClasses =
@@ -48,7 +56,7 @@ export default function EntryForm({ submetrics, onSubmit }: EntryFormProps) {
       await createSubmetricEntry({
         submetric_id: selectedSubmetricId,
         value: finalValue,
-        recorded_at: new Date(date).toISOString(),
+        recorded_at: toRecordedAt(date),
         note: note || undefined,
       });
       setValue("");

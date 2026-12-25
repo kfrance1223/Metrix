@@ -15,11 +15,12 @@ import type {
   SubmetricWithScore,
   MetricWithScore,
 } from "@/types";
+import { getPeriodForDate } from "./periods";
 
 /**
  * Normalize a raw value to a 0.0–1.0 score given a unit type and target.
  * Boolean values are expected as 0 or 1 (target is always 1).
- * Percentage values are assumed 0–100 (divide by 100).
+ * A target of 0 or less can't be divided by, so any positive value meets it.
  */
 export function normalizeValue(
   value: number,
@@ -29,35 +30,21 @@ export function normalizeValue(
   if (unitType === "boolean") {
     return value >= 1 ? 1 : 0;
   }
-  if (unitType === "percentage") {
-    return Math.min(1, Math.max(0, value / 100));
+  if (!(target > 0)) {
+    return value > 0 ? 1 : 0;
   }
-  // For 'number', 'time', 'currency': cap at 1.0 if exceeded
   return Math.min(1, Math.max(0, value / target));
 }
 
-/**
- * Get the start of the current tracking period as an ISO string.
- * Used in Supabase queries to filter entries within the period only.
- *
- * Weekly periods start on Sunday (getDay() === 0).
- * Monthly periods start on the 1st of the month.
- */
-export function getPeriodStart(period: TrackingPeriod): string {
-  const now = new Date();
-
-  if (period === "daily") {
-    now.setHours(0, 0, 0, 0);
-  } else if (period === "weekly") {
-    const dayOfWeek = now.getDay(); // 0 = Sunday
-    now.setDate(now.getDate() - dayOfWeek);
-    now.setHours(0, 0, 0, 0);
-  } else if (period === "monthly") {
-    now.setDate(1);
-    now.setHours(0, 0, 0, 0);
-  }
-
-  return now.toISOString();
+/** Entries recorded in the current tracking period, in the user's time zone. */
+export function filterCurrentPeriod(
+  entries: SubmetricEntry[],
+  period: TrackingPeriod,
+  timeZone: string,
+  now = new Date()
+): SubmetricEntry[] {
+  const { start } = getPeriodForDate(period, now, timeZone);
+  return entries.filter((e) => new Date(e.recorded_at) >= start);
 }
 
 /**

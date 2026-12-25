@@ -8,11 +8,12 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
-  getPeriodStart,
+  filterCurrentPeriod,
   aggregateEntries,
   computeSubmetricScore,
   computeMetricScore,
 } from "@/lib/scoring";
+import { getTimeZone } from "@/lib/server-time-zone";
 import { computeSubmetricStreak } from "@/lib/insights";
 import DetailedMetricCard from "@/components/metrics/DetailedMetricCard";
 import MetricChart from "@/components/metrics/MetricChart";
@@ -27,6 +28,7 @@ interface PageProps {
 export default async function MetricDetailPage({ params }: PageProps) {
   const { id } = await params;
   const supabase = await createClient();
+  const timeZone = await getTimeZone();
 
   const { data: metric, error: metricError } = await supabase
     .from("metrics")
@@ -58,9 +60,10 @@ export default async function MetricDetailPage({ params }: PageProps) {
   const submetricsWithData: SubmetricWithScore[] = (metric.submetrics || []).map(
     (submetric: any) => {
       const submetricEntries = allEntries.filter((e) => e.submetric_id === submetric.id);
-      const periodStart = getPeriodStart(submetric.tracking_period);
-      const currentPeriodEntries = submetricEntries.filter(
-        (e) => new Date(e.recorded_at) >= new Date(periodStart)
+      const currentPeriodEntries = filterCurrentPeriod(
+        submetricEntries,
+        submetric.tracking_period,
+        timeZone
       );
       const currentPeriodValue = aggregateEntries(currentPeriodEntries, submetric.aggregation_type);
       const score = computeSubmetricScore(submetric, currentPeriodValue);
@@ -71,7 +74,7 @@ export default async function MetricDetailPage({ params }: PageProps) {
         score,
         entries: submetricEntries,
       };
-      withScore.streak = computeSubmetricStreak(withScore, submetricEntries);
+      withScore.streak = computeSubmetricStreak(withScore, submetricEntries, timeZone);
       return withScore;
     }
   );
@@ -115,7 +118,7 @@ export default async function MetricDetailPage({ params }: PageProps) {
               <MetricChart entries={submetric.entries} color={metric.color} />
               <div>
                 <h3 className="text-sm font-semibold text-muted-foreground mb-2">History</h3>
-                <EntryList entries={submetric.entries} />
+                <EntryList entries={submetric.entries} timeZone={timeZone} />
               </div>
             </div>
           ))}

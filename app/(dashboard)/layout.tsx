@@ -7,6 +7,8 @@
  */
 
 import Sidebar from "@/components/layout/Sidebar";
+import TimeZoneSync from "@/components/providers/TimeZoneSync";
+import { getTimeZone } from "@/lib/server-time-zone";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
@@ -18,9 +20,11 @@ export default async function DashboardLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const timeZone = await getTimeZone();
 
   return (
     <div className="min-h-screen flex relative">
+      <TimeZoneSync serverTimeZone={timeZone} />
       <Sidebar email={user?.email ?? null} />
       <main className="flex-1 min-w-0 px-6 pt-8 pb-16 lg:px-10 relative z-10">
         <div className="max-w-6xl mx-auto">{children}</div>

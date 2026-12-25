@@ -102,6 +102,12 @@ export async function deleteMetric(id: string): Promise<void> {
 
 // ============ Submetric Actions ============
 
+function assertValidTarget(target: number) {
+  if (!Number.isFinite(target) || target <= 0) {
+    throw new Error('Target must be greater than 0');
+  }
+}
+
 export async function createSubmetric(data: {
   metric_id: string;
   name: string;
@@ -112,6 +118,7 @@ export async function createSubmetric(data: {
   aggregation_type: AggregationType;
   weight: number;
 }): Promise<Submetric> {
+  assertValidTarget(data.target_value);
   const supabase = await createClient();
 
   const { data: submetric, error } = await supabase
@@ -151,6 +158,7 @@ export async function updateSubmetric(
     sort_order: number;
   }>
 ): Promise<Submetric> {
+  if (data.target_value !== undefined) assertValidTarget(data.target_value);
   const supabase = await createClient();
 
   const { data: submetric, error } = await supabase
