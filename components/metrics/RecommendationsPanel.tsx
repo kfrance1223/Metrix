@@ -4,6 +4,8 @@
 
 import { useState } from "react";
 import { Button, Disclosure } from "@heroui/react";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { formatValue } from "@/lib/history";
 import type { ProgressionRecommendation } from "@/types";
 
 interface RecommendationsPanelProps {
@@ -13,6 +15,7 @@ interface RecommendationsPanelProps {
 export default function RecommendationsPanel({
   recommendations,
 }: RecommendationsPanelProps) {
+  const currency = useCurrency();
   const [isExpanded, setIsExpanded] = useState(false);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
@@ -117,7 +120,8 @@ export default function RecommendationsPanel({
                       {rec.suggestedTarget != null && (
                         <span className="text-foreground/90 font-medium">
                           {" "}
-                          ({rec.currentTarget} &rarr; {rec.suggestedTarget})
+                          ({formatValue(rec.currentTarget, rec.unitType, rec.unitLabel, currency)} &rarr;{" "}
+                          {formatValue(rec.suggestedTarget, rec.unitType, rec.unitLabel, currency)})
                         </span>
                       )}
                     </p>

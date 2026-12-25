@@ -1,6 +1,7 @@
 // Pure functions: 50/30/20 rule, emergency fund sizing, investment rate.
 
 import type { FormulaResult, FinanceProfileInput } from './types';
+import { formatCurrency } from '@/lib/currency';
 import {
   BASE_SAVINGS_RATE,
   DEBT_ADJUSTED_SAVINGS_RATE,
@@ -70,7 +71,7 @@ export function generateFinanceRecommendations(profile: FinanceProfileInput): Fo
       target_value: rate,
       reasoning: hasHighDebt
         ? `50/30/20 rule adjusted for high debt ratio (>${Math.round(HIGH_DEBT_RATIO * 100)}% of annual income). Recommending ${rate}% savings with remaining allocation toward debt payoff.`
-        : `50/30/20 budgeting rule: ${rate}% of income allocated to savings. Percentage-based target is currency-agnostic.`,
+        : `50/30/20 budgeting rule: ${rate}% of income allocated to savings.`,
       confidence: 'high',
       match_keywords: ['savings rate', 'savings', 'saving rate', 'save rate', 'monthly savings'],
       canonical_name: 'Savings Rate',
@@ -91,7 +92,7 @@ export function generateFinanceRecommendations(profile: FinanceProfileInput): Fo
     results.push({
       formula_id: 'emergency_fund_months',
       target_value: target,
-      reasoning: `${months} months of expenses (${profile.employment_type?.replace('_', ' ') ?? 'general'} employment). Target: ${months} × ${Math.round(profile.monthly_expenses)}/month.`,
+      reasoning: `${months} months of expenses (${profile.employment_type?.replace('_', ' ') ?? 'general'} employment). Target: ${months} × ${formatCurrency(Math.round(profile.monthly_expenses), profile.currency)}/month.`,
       confidence: 'medium',
       match_keywords: ['emergency fund', 'emergency savings', 'rainy day fund', 'emergency'],
       canonical_name: 'Emergency Fund',

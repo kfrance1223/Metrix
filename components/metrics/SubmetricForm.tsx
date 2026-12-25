@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { currencySymbol, usesProfileCurrency } from "@/lib/currency";
 import { createSubmetric, updateSubmetric } from "@/lib/actions";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -36,9 +38,14 @@ const AGGREGATION_TYPES: { value: AggregationType; label: string }[] = [
 export default function SubmetricForm({
   metricId, submetric, onClose, onSubmit,
 }: SubmetricFormProps) {
+  const profileSymbol = currencySymbol(useCurrency()) || "$";
   const [name, setName] = useState(submetric?.name ?? "");
   const [unitType, setUnitType] = useState<UnitType>(submetric?.unit_type ?? "number");
-  const [unitLabel, setUnitLabel] = useState(submetric?.unit_label ?? "");
+  const [unitLabel, setUnitLabel] = useState(
+    submetric?.unit_type === "currency" && usesProfileCurrency(submetric.unit_label)
+      ? ""
+      : submetric?.unit_label ?? ""
+  );
   const [targetValue, setTargetValue] = useState(String(submetric?.target_value ?? 1));
   const [trackingPeriod, setTrackingPeriod] = useState<TrackingPeriod>(
     submetric?.tracking_period ?? "daily"
@@ -50,6 +57,7 @@ export default function SubmetricForm({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const isCurrency = unitType === "currency";
   const isBoolean = unitType === "boolean";
 
   const handleUnitTypeChange = (next: UnitType) => {
@@ -57,6 +65,7 @@ export default function SubmetricForm({
     // Swap the untouched default so a percentage doesn't start with a 1% target.
     if (next === "percentage" && targetValue === "1") setTargetValue("100");
     if (unitType === "percentage" && targetValue === "100") setTargetValue("1");
+    if (next === "currency" || unitType === "currency") setUnitLabel(""); // "hrs" isn't a symbol
     if (next === "boolean") {
       setTargetValue("1");
       setAggregationType("latest");
@@ -74,12 +83,15 @@ export default function SubmetricForm({
       return;
     }
 
+    // A bare "$" means the profile currency, so keep a typed one distinct from it.
+    const label = isCurrency && unitLabel.trim() === "$" && profileSymbol !== "$" ? "US$" : unitLabel.trim();
+
     setLoading(true);
     try {
       const data = {
         name,
         unit_type: unitType,
-        unit_label: unitLabel || null,
+        unit_label: label || null,
         target_value: target,
         tracking_period: trackingPeriod,
         aggregation_type: aggregationType,
@@ -111,7 +123,8 @@ export default function SubmetricForm({
           <div className="grid grid-cols-2 gap-3">
             <Input label="Target" type="number" min="0" step="any" required
               value={targetValue} onChange={(e) => setTargetValue(e.target.value)} />
-            <Input label="Unit (optional)" placeholder="e.g., hrs, kcal, $"
+            <Input label={isCurrency ? "Symbol (optional)" : "Unit (optional)"}
+              placeholder={isCurrency ? profileSymbol : "e.g., hrs, kcal"}
               value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} />
           </div>
           <Select label="Several entries in one period" value={aggregationType}

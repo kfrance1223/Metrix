@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { deleteSubmetric } from "@/lib/actions";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatProgress } from "@/lib/history";
 import ActionsMenu from "@/components/ui/ActionsMenu";
 import ConfirmDeleteDialog from "@/components/ui/ConfirmDeleteDialog";
@@ -17,6 +18,7 @@ interface SubmetricRowProps {
 }
 
 export default function SubmetricRow({ submetric, siblings }: SubmetricRowProps) {
+  const currency = useCurrency();
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   const closeDialog = () => setDialog(null);
   const isUndoneHabit = submetric.unit_type === "boolean" && submetric.score < 1;
@@ -25,7 +27,7 @@ export default function SubmetricRow({ submetric, siblings }: SubmetricRowProps)
     <li className="flex min-h-14 items-center gap-2 py-2">
       <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
         <p className="truncate text-sm font-medium text-foreground">{submetric.name}</p>
-        <p className="text-sm text-muted-foreground">{formatProgress(submetric)}</p>
+        <p className="text-sm text-muted-foreground">{formatProgress(submetric, currency)}</p>
       </div>
       <span className="hidden text-sm tabular-nums text-muted-foreground sm:block">
         {Math.round(submetric.score * 100)}%

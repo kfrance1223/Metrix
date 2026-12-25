@@ -3,6 +3,7 @@
 import {
   ComposedChart, Bar, Line, ReferenceLine, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from "recharts";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatValue, type DayPoint } from "@/lib/history";
 import type { Submetric } from "@/types";
 
@@ -14,6 +15,7 @@ interface MetricChartProps {
 
 /** One item's daily values in its own unit: bars for totals, a line for readings. */
 export default function MetricChart({ submetric, points, color }: MetricChartProps) {
+  const currency = useCurrency();
   const { unit_type, unit_label, aggregation_type, tracking_period, target_value } = submetric;
   const isBoolean = unit_type === "boolean";
 
@@ -43,7 +45,7 @@ export default function MetricChart({ submetric, points, color }: MetricChartPro
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
           <Tooltip
             cursor={{ fill: "var(--foreground)", fillOpacity: 0.05 }}
-            formatter={(value) => [formatValue(Number(value), unit_type, unit_label), submetric.name]}
+            formatter={(value) => [formatValue(Number(value), unit_type, unit_label, currency), submetric.name]}
             itemStyle={{ color: "var(--foreground)" }}
             contentStyle={{
               backgroundColor: "var(--card-bg)",

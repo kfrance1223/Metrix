@@ -37,7 +37,7 @@ export const ONBOARDING_TEMPLATES: MetricTemplate[] = [
     submetrics: [
       { name: 'Savings Rate', unit_type: 'percentage', unit_label: '%', target_value: 20, tracking_period: 'monthly', aggregation_type: 'latest', weight: 40 },
       { name: 'Budget Adherence', unit_type: 'percentage', unit_label: '%', target_value: 100, tracking_period: 'monthly', aggregation_type: 'latest', weight: 35 },
-      { name: 'Investment Contributions', unit_type: 'currency', unit_label: '$', target_value: 500, tracking_period: 'monthly', aggregation_type: 'sum', weight: 25 },
+      { name: 'Investment Contributions', unit_type: 'currency', unit_label: null, target_value: 500, tracking_period: 'monthly', aggregation_type: 'sum', weight: 25 },
     ],
   },
   {

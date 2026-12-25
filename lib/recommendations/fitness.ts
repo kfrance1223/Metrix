@@ -2,6 +2,7 @@
 
 import type { FormulaResult, FitnessProfileInput } from './types';
 import type { Sex } from '@/types';
+import { formatPerBodyWeight, formatVolume, formatWeight } from '@/lib/units';
 import {
   ACTIVITY_MULTIPLIERS,
   CALORIE_ADJUSTMENTS,
@@ -149,7 +150,7 @@ export function generateFitnessRecommendations(profile: FitnessProfileInput): Fo
     results.push({
       formula_id: 'protein_per_kg',
       target_value: target,
-      reasoning: `${range.min}–${range.max} g/kg body weight for ${profile.fitness_goal.replace('_', ' ')} goal (${profile.weight_kg} kg). General wellness guideline, not medical advice.`,
+      reasoning: `${formatPerBodyWeight([range.min, range.max], profile.unit_system)} body weight for ${profile.fitness_goal.replace('_', ' ')} goal (${formatWeight(profile.weight_kg, profile.unit_system)}). General wellness guideline, not medical advice.`,
       confidence: 'high',
       match_keywords: ['protein', 'protein intake', 'daily protein', 'grams protein'],
       canonical_name: 'Daily Protein',
@@ -211,7 +212,7 @@ export function generateFitnessRecommendations(profile: FitnessProfileInput): Fo
     results.push({
       formula_id: 'water_by_weight',
       target_value: glasses,
-      reasoning: `~${WATER_ML_PER_KG} mL/kg body weight (${profile.weight_kg} kg), adjusted for ${activityLevel.replace('_', ' ')} activity = ${glasses} glasses (250 mL each).`,
+      reasoning: `Based on your weight (${formatWeight(profile.weight_kg, profile.unit_system)}) and ${activityLevel.replace('_', ' ')} activity: ${glasses} glasses of ${formatVolume(ML_PER_GLASS, profile.unit_system)}.`,
       confidence: 'medium',
       match_keywords: ['water', 'water intake', 'hydration', 'glasses of water', 'daily water'],
       canonical_name: 'Water',

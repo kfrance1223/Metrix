@@ -1,3 +1,6 @@
+"use client";
+
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatDate } from "@/lib/utils";
 import { formatValue } from "@/lib/history";
 import DeleteEntryButton from "@/components/metrics/DeleteEntryButton";
@@ -11,6 +14,7 @@ interface EntryListProps {
 }
 
 export default function EntryList({ submetric, timeZone }: EntryListProps) {
+  const currency = useCurrency();
   const sorted = [...submetric.entries].sort(
     (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime()
   );
@@ -27,7 +31,7 @@ export default function EntryList({ submetric, timeZone }: EntryListProps) {
         <li key={entry.id} className="flex min-h-11 items-center gap-3 text-sm">
           <span className="w-14 shrink-0 text-muted-foreground">{formatDate(entry.recorded_at, timeZone)}</span>
           <span className="shrink-0 font-medium tabular-nums text-foreground">
-            {formatValue(entry.value, submetric.unit_type, submetric.unit_label)}
+            {formatValue(entry.value, submetric.unit_type, submetric.unit_label, currency)}
           </span>
           <span className="min-w-0 flex-1 truncate text-muted-foreground" title={entry.note ?? undefined}>
             {entry.note}

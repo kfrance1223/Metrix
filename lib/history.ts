@@ -2,6 +2,7 @@
 
 import { aggregateEntries, computeMetricScore, computeSubmetricScore } from "./scoring";
 import { entriesBetween } from "./insights";
+import { currencySymbol, formatCurrency, usesProfileCurrency } from "./currency";
 import { getPeriodForDate, type PeriodWindow } from "./periods";
 import { formatDate } from "./utils";
 import type { SubmetricWithScore, TrackingPeriod, UnitType } from "@/types";
@@ -91,12 +92,24 @@ export function computeDailyValues(
 }
 
 /** Format a value in its item's unit, e.g. "8,000 steps", "$120", "Done". */
-export function formatValue(value: number, unitType: UnitType, unitLabel: string | null): string {
+export function formatValue(
+  value: number, unitType: UnitType, unitLabel: string | null, currency: string | null
+): string {
   if (unitType === "boolean") return value >= 1 ? "Done" : "Not done";
+  if (unitType === "currency" && usesProfileCurrency(unitLabel)) return formatCurrency(value, currency);
   const number = value.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  if (unitType === "currency") return `${unitLabel ?? "$"}${number}`;
+  if (unitType === "currency") return `${unitLabel}${number}`;
   if (unitType === "percentage") return `${number}%`;
   return unitLabel ? `${number} ${unitLabel}` : number;
+}
+
+/** The unit to show beside an input for this item, or null if it has none. */
+export function getInputUnit(
+  unitType: UnitType, unitLabel: string | null, currency: string | null
+): string | null {
+  if (unitType === "percentage") return "%";
+  if (unitType === "currency" && usesProfileCurrency(unitLabel)) return currencySymbol(currency) || null;
+  return unitLabel || null;
 }
 
 const CURRENT_PERIOD: Record<TrackingPeriod, string> = {
@@ -106,13 +119,13 @@ const CURRENT_PERIOD: Record<TrackingPeriod, string> = {
 };
 
 /** Progress in the current period, e.g. "4,000 of 10,000 steps today", "Not done today". */
-export function formatProgress(submetric: SubmetricWithScore): string {
+export function formatProgress(submetric: SubmetricWithScore, currency: string | null): string {
   const { unit_type, unit_label, target_value, currentPeriodValue, tracking_period } = submetric;
   const isNumber = unit_type === "number" || unit_type === "time";
-  const current = formatValue(currentPeriodValue, unit_type, isNumber ? null : unit_label);
+  const current = formatValue(currentPeriodValue, unit_type, isNumber ? null : unit_label, currency);
   const progress =
     unit_type === "boolean"
       ? current
-      : `${current} of ${formatValue(target_value, unit_type, unit_label)}`;
+      : `${current} of ${formatValue(target_value, unit_type, unit_label, currency)}`;
   return `${progress} ${CURRENT_PERIOD[tracking_period]}`;
 }

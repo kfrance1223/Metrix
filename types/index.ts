@@ -31,7 +31,7 @@ export interface Submetric {
   metric_id: string; // FK to metrics
   name: string;
   unit_type: UnitType; // determines how values are normalized
-  unit_label: string | null; // display label (e.g., "hrs", "kcal", "$")
+  unit_label: string | null; // display label (e.g., "hrs", "kcal"); for currency, null or "$" means the profile currency
   target_value: number; // goal per tracking period
   tracking_period: TrackingPeriod; // aggregation window
   aggregation_type: AggregationType; // sum or latest within period
@@ -75,6 +75,8 @@ export interface ProgressionRecommendation {
   metricName: string;
   metricColor: string;
   type: 'raise_target' | 'lower_target' | 'attention';
+  unitType: UnitType;
+  unitLabel: string | null;
   currentTarget: number;
   suggestedTarget?: number;
   message: string;
@@ -154,6 +156,8 @@ export interface TargetRecommendationWithContext extends TargetRecommendation {
   submetric_name: string;
   metric_name: string;
   metric_color: string;
+  unit_type: UnitType;
+  unit_label: string | null;
   current_target: number | null;
 }
 

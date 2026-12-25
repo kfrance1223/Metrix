@@ -403,8 +403,7 @@ export async function upsertUserProfile(data: {
     .eq('user_id', user.id)
     .eq('status', 'pending');
 
-  revalidatePath('/');
-  revalidatePath('/profile');
+  revalidatePath('/', 'layout'); // the layout provides the currency to every page
   return profile;
 }
 
@@ -506,15 +505,17 @@ export async function getPersonalizedRecommendations(): Promise<TargetRecommenda
 
   const { data: submetrics } = await supabase
     .from('submetrics')
-    .select('id, name, target_value, metrics!inner(name, color)')
+    .select('id, name, target_value, unit_type, unit_label, metrics!inner(name, color)')
     .in('id', submetricIds);
 
-  const subMap = new Map<string, { name: string; target_value: number; metric_name: string; metric_color: string }>();
+  const subMap = new Map<string, Pick<Submetric, 'name' | 'target_value' | 'unit_type' | 'unit_label'> & { metric_name: string; metric_color: string }>();
   for (const sub of submetrics ?? []) {
     const metric = sub.metrics as unknown as { name: string; color: string };
     subMap.set(sub.id, {
       name: sub.name,
       target_value: sub.target_value,
+      unit_type: sub.unit_type,
+      unit_label: sub.unit_label,
       metric_name: metric.name,
       metric_color: metric.color,
     });
@@ -529,6 +530,8 @@ export async function getPersonalizedRecommendations(): Promise<TargetRecommenda
         submetric_name: ctx.name,
         metric_name: ctx.metric_name,
         metric_color: ctx.metric_color,
+        unit_type: ctx.unit_type,
+        unit_label: ctx.unit_label,
         current_target: ctx.target_value,
       };
     });

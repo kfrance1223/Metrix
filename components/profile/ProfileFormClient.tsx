@@ -5,9 +5,11 @@
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { upsertUserProfile, generateAndStoreRecommendations } from "@/lib/actions";
+import { HeightInput, WeightInput } from "@/components/profile/MeasurementInputs";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import { CURRENCIES, currencySymbol, DEFAULT_CURRENCY } from "@/lib/currency";
 import type { UserProfile, ActivityLevel, FitnessGoal, EmploymentType, Sex, UnitSystem } from "@/types";
 
 const SEX_OPTIONS: { value: Sex | ""; label: string }[] = [
@@ -44,12 +46,12 @@ const EMPLOYMENT_OPTIONS: { value: EmploymentType | ""; label: string }[] = [
 
 const UNIT_OPTIONS: { value: UnitSystem; label: string }[] = [
   { value: "metric", label: "Metric (kg, cm)" },
-  { value: "imperial", label: "Imperial (lb, in)" },
+  { value: "imperial", label: "Imperial (lb, ft)" },
 ];
 
-const CURRENCY_OPTIONS = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"].map((code) => ({
+const CURRENCY_OPTIONS = CURRENCIES.map((code) => ({
   value: code,
-  label: code,
+  label: `${code} (${currencySymbol(code)})`,
 }));
 
 interface ProfileFormClientProps {
@@ -92,12 +94,19 @@ export default function ProfileFormClient({
   const [employmentType, setEmploymentType] = useState<EmploymentType | "">(initialProfile?.employment_type ?? "");
 
   const [unitSystem, setUnitSystem] = useState<UnitSystem>(initialProfile?.unit_system ?? "metric");
-  const [currency, setCurrency] = useState(initialProfile?.currency ?? "USD");
+  const [currency, setCurrency] = useState(initialProfile?.currency ?? DEFAULT_CURRENCY);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
+
+    // Feet and inches are each valid on their own but can still add up to too little or too much.
+    const height = parseFloat(heightCm);
+    if (height < 100 || height > 250) {
+      setError("Enter a height between 3 ft 4 in and 8 ft 2 in.");
+      return;
+    }
 
     startTransition(async () => {
       try {
@@ -137,6 +146,7 @@ export default function ProfileFormClient({
     });
   };
 
+  const symbol = currencySymbol(currency);
   const showFitness = hasFitnessMetrics || (!hasFitnessMetrics && !hasFinanceMetrics);
   const showFinance = hasFinanceMetrics || (!hasFitnessMetrics && !hasFinanceMetrics);
 
@@ -149,15 +159,24 @@ export default function ProfileFormClient({
           value={lastName} onChange={(e) => setLastName(e.target.value)} />
       </Section>
 
+      <Section title="Units and currency">
+        <Select label="Units" value={unitSystem} options={UNIT_OPTIONS} onChange={setUnitSystem} />
+        <Select label="Currency" value={currency} options={CURRENCY_OPTIONS} onChange={setCurrency} />
+        {!compact && (
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Units apply to your height, weight and recommendations. Changing currency changes the
+            symbol only; amounts aren&apos;t converted.
+          </p>
+        )}
+      </Section>
+
       {showFitness && (
         <Section title="Fitness">
           <Input label="Date of birth" type="date" autoComplete="bday"
             value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
           <Select label="Sex" value={sex} options={SEX_OPTIONS} onChange={setSex} />
-          <Input label="Height (cm)" type="number" min="100" max="250" step="any"
-            value={heightCm} onChange={(e) => setHeightCm(e.target.value)} />
-          <Input label="Weight (kg)" type="number" min="30" max="300" step="any"
-            value={weightKg} onChange={(e) => setWeightKg(e.target.value)} />
+          <HeightInput unitSystem={unitSystem} value={heightCm} onChange={setHeightCm} />
+          <WeightInput unitSystem={unitSystem} value={weightKg} onChange={setWeightKg} />
           <Input label="Body fat (%)" type="number" min="1" max="60" step="any"
             value={bodyFat} onChange={(e) => setBodyFat(e.target.value)} />
           <Select label="Activity level" value={activityLevel} options={ACTIVITY_OPTIONS}
@@ -170,11 +189,11 @@ export default function ProfileFormClient({
 
       {showFinance && (
         <Section title="Finance">
-          <Input label="Monthly income" type="number" min="0" step="any"
+          <Input label={`Monthly income (${symbol})`} type="number" min="0" step="any"
             value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} />
-          <Input label="Monthly expenses" type="number" min="0" step="any"
+          <Input label={`Monthly expenses (${symbol})`} type="number" min="0" step="any"
             value={monthlyExpenses} onChange={(e) => setMonthlyExpenses(e.target.value)} />
-          <Input label="Total debt" type="number" min="0" step="any"
+          <Input label={`Total debt (${symbol})`} type="number" min="0" step="any"
             value={totalDebt} onChange={(e) => setTotalDebt(e.target.value)} />
           <Select label="Employment" value={employmentType} options={EMPLOYMENT_OPTIONS}
             onChange={setEmploymentType} />
@@ -184,13 +203,6 @@ export default function ProfileFormClient({
             <Input label="Employer match (%)" type="number" min="0" max="100" step="any"
               value={employerMatchPercent} onChange={(e) => setEmployerMatchPercent(e.target.value)} />
           )}
-        </Section>
-      )}
-
-      {!compact && (
-        <Section title="Preferences">
-          <Select label="Units" value={unitSystem} options={UNIT_OPTIONS} onChange={setUnitSystem} />
-          <Select label="Currency" value={currency} options={CURRENCY_OPTIONS} onChange={setCurrency} />
         </Section>
       )}
 

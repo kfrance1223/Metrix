@@ -5,6 +5,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { formatValue } from "@/lib/history";
 import {
   acceptRecommendation,
   dismissRecommendation,
@@ -21,6 +23,7 @@ export default function PersonalizedRecommendationsPanel({
   recommendations: initialRecs,
   hasProfile,
 }: PersonalizedRecommendationsPanelProps) {
+  const currency = useCurrency();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [expanded, setExpanded] = useState(true);
@@ -185,13 +188,13 @@ export default function PersonalizedRecommendationsPanel({
                     {rec.current_target != null && (
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-xs text-muted-foreground">
-                          {rec.current_target}
+                          {formatValue(rec.current_target, rec.unit_type, rec.unit_label, currency)}
                         </span>
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-accent">
                           <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         <span className="text-xs font-semibold text-accent">
-                          {rec.recommended_target}
+                          {formatValue(rec.recommended_target, rec.unit_type, rec.unit_label, currency)}
                         </span>
                       </div>
                     )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import LogEntryButton from "@/components/metrics/LogEntryButton";
 import MarkDoneButton from "@/components/metrics/MarkDoneButton";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatProgress } from "@/lib/history";
 import type { MetricWithScore, TrackingPeriod } from "@/types";
 
@@ -16,6 +17,7 @@ interface LogTodayProps {
 
 /** Items still below target, daily ones first. */
 export default function LogToday({ metrics }: LogTodayProps) {
+  const currency = useCurrency();
   const [showAll, setShowAll] = useState(false);
 
   const items = metrics.flatMap((metric) =>
@@ -49,7 +51,7 @@ export default function LogToday({ metrics }: LogTodayProps) {
                 style={{ backgroundColor: color }} />
               <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
                 <p className="truncate text-sm font-medium text-foreground">{submetric.name}</p>
-                <p className="text-sm text-muted-foreground">{formatProgress(submetric)}</p>
+                <p className="text-sm text-muted-foreground">{formatProgress(submetric, currency)}</p>
               </div>
               {submetric.unit_type === "boolean" ? (
                 <MarkDoneButton submetric={submetric} />

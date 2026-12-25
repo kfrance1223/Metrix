@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatValue } from "@/lib/history";
 import { getPeriodForDate } from "@/lib/periods";
 import type { ActivityFeedItem } from "@/types";
@@ -24,6 +25,7 @@ function formatDay(iso: string, timeZone: string): string {
 }
 
 export default function RecentActivity({ items, timeZone }: RecentActivityProps) {
+  const currency = useCurrency();
   return (
     <section className="rounded-2xl border border-card-border bg-card p-5">
       <h2 className="mb-2 text-base font-semibold text-foreground">
@@ -47,7 +49,7 @@ export default function RecentActivity({ items, timeZone }: RecentActivityProps)
                 {item.submetricName}
               </span>
               <span className="text-sm font-medium text-foreground/90 ml-auto shrink-0">
-                {formatValue(item.value, item.unitType, item.unitLabel)}
+                {formatValue(item.value, item.unitType, item.unitLabel, currency)}
               </span>
               <span
                 className="text-xs text-muted-foreground w-16 text-right shrink-0"

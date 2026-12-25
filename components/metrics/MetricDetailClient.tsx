@@ -8,6 +8,7 @@ import LogEntryButton from "./LogEntryButton";
 import MetricChart from "./MetricChart";
 import ProgressBar from "./ProgressBar";
 import StreakBadge from "./StreakBadge";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatProgress, type DayPoint } from "@/lib/history";
 import type { MetricWithScore, SubmetricWithScore, TrackingPeriod } from "@/types";
 
@@ -46,6 +47,7 @@ function Trend({ points, period }: { points: number; period: TrackingPeriod }) {
 export default function MetricDetailClient({
   metric, scoreHistory, items,
 }: MetricDetailClientProps) {
+  const currency = useCurrency();
   const [rangeDays, setRangeDays] = useState(30);
 
   return (
@@ -90,7 +92,7 @@ export default function MetricDetailClient({
                     <StreakBadge streak={submetric.streak} />
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {formatProgress(submetric)}
+                    {formatProgress(submetric, currency)}
                   </p>
                 </div>
                 <LogEntryButton

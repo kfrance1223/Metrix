@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { createSubmetricEntry } from "@/lib/actions";
+import { getInputUnit } from "@/lib/history";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import type { Submetric } from "@/types";
@@ -32,6 +34,7 @@ export default function EntryForm({
   defaultSubmetricId,
   onLogged,
 }: EntryFormProps) {
+  const currency = useCurrency();
   const [selectedSubmetricId, setSelectedSubmetricId] = useState(
     defaultSubmetricId ?? submetrics[0]?.id ?? ""
   );
@@ -43,6 +46,8 @@ export default function EntryForm({
 
   const selectedSubmetric = submetrics.find((s) => s.id === selectedSubmetricId);
   const isBoolean = selectedSubmetric?.unit_type === "boolean";
+  const unit = selectedSubmetric &&
+    getInputUnit(selectedSubmetric.unit_type, selectedSubmetric.unit_label, currency);
   const isBooleanChecked = value === "1";
 
   const handleSubmit = async (e: FormEvent) => {
@@ -100,7 +105,7 @@ export default function EntryForm({
         </label>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Input label={`Value${selectedSubmetric?.unit_label ? ` (${selectedSubmetric.unit_label})` : ""}`}
+          <Input label={`Value${unit ? ` (${unit})` : ""}`}
             type="number" step="any" value={value} onChange={(e) => setValue(e.target.value)} required />
           <Input label="Date" type="date" max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </div>

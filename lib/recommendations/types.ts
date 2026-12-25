@@ -1,4 +1,4 @@
-import type { RecommendationConfidence, Sex } from '@/types';
+import type { RecommendationConfidence, Sex, UnitSystem } from '@/types';
 
 /** A single formula result before matching to a submetric. */
 export interface FormulaResult {
@@ -24,6 +24,7 @@ export interface FitnessProfileInput {
   fitness_goal: string | null;
   special_conditions: string[];
   hide_calorie_recs: boolean;
+  unit_system: UnitSystem;
 }
 
 /** Minimal profile fields needed by finance formulas. */
@@ -35,4 +36,5 @@ export interface FinanceProfileInput {
   has_employer_match: boolean;
   employer_match_percent: number | null;
   employment_type: string | null;
+  currency: string;
 }

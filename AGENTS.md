@@ -65,6 +65,13 @@ Pure functions, run on the server for the metric detail page:
 - `computeScoreHistory()` — daily 0–100 score; null (a gap) when under half the weight was logged
 - `computeDailyValues()` — one submetric's daily values
 
+### Units and Currency (`lib/units.ts`, `lib/currency.ts`)
+
+- Height and weight are stored in cm and kg; `unit_system` only changes how they're entered and shown
+- The dashboard layout reads the profile currency and shares it through `CurrencyProvider`; client components call `useCurrency()` and pass it to `formatValue()`. Never hardcode "$"
+- Currency items with `unit_label` null or "$" use the profile currency; any other label is shown as is. Amounts are never converted
+- `convertUnit()` turns a recommended target into the item's own unit (hours/minutes, volumes)
+
 ### Personalized Recommendations (`lib/recommendations/`)
 
 Pure computation layer generating evidence-based target recommendations from user profile data. No external APIs — all formulas are peer-reviewed and computed locally.
@@ -98,6 +105,7 @@ Recommendations are scoped to Fitness and Finance categories. Each formula carri
 - `components/metrics/PersonalizedRecommendationsPanel.tsx` — Profile-based recommendation cards with accept/dismiss
 - `components/onboarding/OnboardingClient.tsx` — Onboarding step 1: template selection. Step 2 is `/onboarding/profile`
 - `components/profile/ProfileFormClient.tsx` — Multi-section profile form with progressive disclosure
+- `components/providers/CurrencyProvider.tsx` — Profile currency for every page
 - `components/providers/ThemeProvider.tsx` — next-themes wrapper
 - `app/(dashboard)/settings/page.tsx` — Theme toggle + logout
 
