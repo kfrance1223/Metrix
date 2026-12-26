@@ -6,13 +6,13 @@ import ErrorMessage from "@/components/feedback/ErrorMessage";
 
 interface ErrorProps {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }
 
-export default function RootError({ error, unstable_retry }: ErrorProps) {
+export default function RootError({ error, retry }: ErrorProps) {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <ErrorMessage error={error} onRetry={unstable_retry} />
+      <ErrorMessage error={error} onRetry={retry} />
     </main>
   );
 }

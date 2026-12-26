@@ -2,7 +2,7 @@
 
 "use client";
 
-export default function GlobalError({ unstable_retry }: { unstable_retry: () => void }) {
+export default function GlobalError({ retry }: { retry: () => void }) {
   return (
     <html lang="en">
       <head>
@@ -12,7 +12,7 @@ export default function GlobalError({ unstable_retry }: { unstable_retry: () => 
       <body style={{ fontFamily: "system-ui, sans-serif", padding: "20vh 1rem", textAlign: "center" }}>
         <h1 style={{ fontSize: "1.25rem" }}>MetriX couldn&apos;t be loaded</h1>
         <p>Check your connection and try again.</p>
-        <button type="button" onClick={unstable_retry} style={{ padding: "0.5rem 1rem" }}>
+        <button type="button" onClick={retry} style={{ padding: "0.5rem 1rem" }}>
           Try again
         </button>
       </body>
