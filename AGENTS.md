@@ -151,7 +151,7 @@ Route group `(dashboard)` shares a layout with the `<Sidebar>`. Auth guard is in
 
 ### Loading and Errors
 
-Don't add `loading.tsx` on Next 16.2: pages with one sometimes don't update after a server action (see TODO.md). `error.tsx` boundaries use `components/feedback/`. Pages throw when a fetch fails, so the error screen shows instead of empty data or 0% scores. Next.js hides server action error messages in production, so forms show their own text, never `err.message`.
+`loading.tsx` skeletons and `error.tsx` boundaries share `components/feedback/`. Pages throw when a fetch fails, so the error screen shows instead of empty data or 0% scores. Next.js hides server action error messages in production, so forms show their own text, never `err.message`.
 
 ### Theme
 
